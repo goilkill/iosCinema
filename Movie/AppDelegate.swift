@@ -1,10 +1,3 @@
-//
-//  AppDelegate.swift
-//  Movie
-//
-//  Created by Dmitriy Titov on 10/10/25.
-//
-
 import UIKit
 
 @main
