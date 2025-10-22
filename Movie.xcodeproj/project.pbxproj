@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		DCDF90992EA80A34004BFD2E /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = DCDF90982EA80A34004BFD2E /* Alamofire */; };
+		DCDF909E2EA80A85004BFD2E /* KeychainSwift in Frameworks */ = {isa = PBXBuildFile; productRef = DCDF909D2EA80A85004BFD2E /* KeychainSwift */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		DC9D0E6C2E98DAD500FB3D65 /* Movie.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Movie.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -36,6 +41,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DCDF909E2EA80A85004BFD2E /* KeychainSwift in Frameworks */,
+				DCDF90992EA80A34004BFD2E /* Alamofire in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +85,8 @@
 			);
 			name = Movie;
 			packageProductDependencies = (
+				DCDF90982EA80A34004BFD2E /* Alamofire */,
+				DCDF909D2EA80A85004BFD2E /* KeychainSwift */,
 			);
 			productName = Movie;
 			productReference = DC9D0E6C2E98DAD500FB3D65 /* Movie.app */;
@@ -107,6 +116,10 @@
 			);
 			mainGroup = DC9D0E632E98DAD500FB3D65;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				DCDF90972EA80A34004BFD2E /* XCRemoteSwiftPackageReference "Alamofire" */,
+				DCDF909C2EA80A85004BFD2E /* XCRemoteSwiftPackageReference "keychain-swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = DC9D0E6D2E98DAD500FB3D65 /* Products */;
 			projectDirPath = "";
@@ -343,6 +356,38 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		DCDF90972EA80A34004BFD2E /* XCRemoteSwiftPackageReference "Alamofire" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Alamofire/Alamofire";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.10.2;
+			};
+		};
+		DCDF909C2EA80A85004BFD2E /* XCRemoteSwiftPackageReference "keychain-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/evgenyneu/keychain-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 24.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		DCDF90982EA80A34004BFD2E /* Alamofire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DCDF90972EA80A34004BFD2E /* XCRemoteSwiftPackageReference "Alamofire" */;
+			productName = Alamofire;
+		};
+		DCDF909D2EA80A85004BFD2E /* KeychainSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DCDF909C2EA80A85004BFD2E /* XCRemoteSwiftPackageReference "keychain-swift" */;
+			productName = KeychainSwift;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = DC9D0E642E98DAD500FB3D65 /* Project object */;
 }
