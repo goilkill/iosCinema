@@ -10,59 +10,13 @@ final class LoginViewController: UIViewController {
         return imageView
     }()
     
-    private lazy var loginTextField: UITextField = {
-        let textField = UITextField()
-        textField.placeholder = "Логин"
-        textField.textColor = .assetOr
-        textField.font = UIFont.systemFont(ofSize: 16)
-        textField.backgroundColor = .clear
-        textField.autocapitalizationType = .none
-        textField.autocorrectionType = .no
-        
-        textField.layer.borderWidth = 1
-        textField.layer.borderColor = UIColor.white.cgColor
-        textField.layer.cornerRadius = 8
-        
-        textField.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 0))
-        textField.leftViewMode = .always
-        textField.rightView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 0))
-        textField.rightViewMode = .always
-        
-        textField.attributedPlaceholder =  NSAttributedString(string: "Логин", attributes: [.foregroundColor: UIColor.lightGray])
-        textField.translatesAutoresizingMaskIntoConstraints = false
-        return textField
-    }()
-    
-    
-    private lazy var passwordTextField: UITextField = {
-        let textField = UITextField()
-        textField.placeholder = "Пароль"
-        textField.textColor = .assetOr
-        textField.font = UIFont.systemFont(ofSize: 16)
-        textField.isSecureTextEntry = true
-        textField.backgroundColor = .clear
-        textField.autocapitalizationType = .none
-        textField.autocorrectionType = .no
-        
-        textField.layer.borderWidth = 1
-        textField.layer.borderColor = UIColor.white.cgColor
-        textField.layer.cornerRadius = 8
-        
-        textField.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 0))
-        textField.leftViewMode = .always
-        textField.rightView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 0))
-        textField.rightViewMode = .always
-        
-        textField.attributedPlaceholder = NSAttributedString(string: "Пароль", attributes: [.foregroundColor: UIColor.lightGray])
-        textField.translatesAutoresizingMaskIntoConstraints = false
-        return textField
-    }()
-
+    private lazy var loginTextField = makeTextField("Логин")
+    private lazy var passwordTextField = makeTextField("Пароль")
     
     private lazy var loginButton: UIButton = {
         let button = UIButton(type: .system)
         button.setTitle("Войти", for: .normal)
-        button.setTitleColor(.assetOr, for: .normal)
+        button.setTitleColor(.assetOrange, for: .normal)
         button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 16)
         
         button.layer.borderColor = UIColor.white.cgColor
@@ -77,7 +31,7 @@ final class LoginViewController: UIViewController {
     private lazy var registrationButton: UIButton = {
         let button = UIButton(type: .system)
         button.setTitle("Регистрация", for: .normal)
-        button.setTitleColor(.assetOr, for: .normal)
+        button.setTitleColor(.assetOrange, for: .normal)
         button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 16)
         
         button.addTarget(self, action: #selector(registrationButtonTapped), for: .touchUpInside)
