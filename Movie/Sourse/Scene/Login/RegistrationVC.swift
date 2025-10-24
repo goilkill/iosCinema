@@ -39,16 +39,31 @@ final class RegistrationViewController: UIViewController {
     private lazy var confirmTF = makeTextField("Подтвердите пароль", isSecure: true)
     private lazy var birthdayTF = makeTextField("Дата рождения", rightImageSystemName: "calendar")
     
-    
+    private lazy var loginError = makeError()
+    private lazy var emailError = makeError()
+    private lazy var nameError = makeError()
+    private lazy var passwordError = makeError()
+    private lazy var confirmError = makeError()
+    private lazy var birthdayError = makeError()
+
     private lazy var datePicker: UIDatePicker = {
         let pick = UIDatePicker()
         pick.datePickerMode = .date
         pick.preferredDatePickerStyle = .wheels
         pick.locale = Locale(identifier: "ru_RU")
-        pick.maximumDate = Calendar.current.date(byAdding: .year, value: -13, to: Date())
+        pick.maximumDate = Calendar.current.date(byAdding: .year, value: -12, to: Date())
         pick.addTarget(self, action: #selector(dateChange), for: .valueChanged)
-        
         return pick
+    }()
+    
+    private lazy var datePickerToolBar: UIToolbar = {
+        let toolbar = UIToolbar()
+        toolbar.sizeToFit()
+        let doneButton = UIBarButtonItem(title: "Готово", style: .done, target: self, action: #selector(datePickerDone))
+        doneButton.tintColor = .assetOrange
+        let space = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
+        toolbar.setItems([space,doneButton], animated: false)
+        return toolbar
     }()
     
     private lazy var genderControl: UISegmentedControl = {
@@ -70,13 +85,12 @@ final class RegistrationViewController: UIViewController {
         let b = UIButton(type: .system)
         b.setTitle("Зарегистрироваться", for: .normal)
         b.setTitleColor(.assetOrange, for: .normal)
-        b.titleLabel?.font = .boldSystemFont(ofSize: 18)
+        b.titleLabel?.font = .boldSystemFont(ofSize: 16)
         b.backgroundColor = .clear
         b.layer.borderWidth = 1
         b.layer.borderColor = UIColor.white.cgColor
         b.layer.cornerRadius = 4
         b.translatesAutoresizingMaskIntoConstraints = false
-        
         b.addTarget(self, action: #selector(registerTap), for: .touchUpInside)
         b.isEnabled = false
         b.alpha = 0.5
@@ -94,18 +108,48 @@ final class RegistrationViewController: UIViewController {
     }()
     
     private lazy var stack: UIStackView = {
-        let s = UIStackView(arrangedSubviews: [loginTF, emailTF, nameTF, passwordTF, confirmTF, birthdayTF, genderControl])
+        let s = UIStackView(arrangedSubviews:[
+            loginTF, loginError,
+            emailTF, emailError,
+            nameTF, nameError,
+            passwordTF, passwordError,
+            confirmTF, confirmError,
+            birthdayTF, birthdayError,
+            genderControl])
         s.axis = .vertical
         s.spacing = 16
         s.translatesAutoresizingMaskIntoConstraints = false
         return s
     }()
     
+    init(){
+        super.init(nibName: nil, bundle: nil)
+    }
+    required init?(coder: NSCoder) {
+        fatalError("init hasn`t been initialied regVC")
+    }
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
         setup()
+        setupDatePicker()
+        setupKeyboard()
+        
+        loginTF.addTarget(self, action: #selector(loginChange), for: .editingChanged)
+        emailTF.addTarget(self, action: #selector(emailChange), for: .editingChanged)
+        nameTF.addTarget(self, action: #selector(nameChange), for: .editingChanged)
+        passwordTF.addTarget(self, action: #selector(passwordChange), for: .editingChanged)
+        confirmTF.addTarget(self, action: #selector(confirmChange), for: .editingChanged)
+        birthdayTF.addTarget(self, action: #selector(birthdayChange), for: .editingChanged)
     }
+    
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        NotificationCenter.default.removeObserver(self)
+    }
+    
+    
     
     private func setup() {
         view.addSubview(scrollView)
@@ -129,7 +173,7 @@ final class RegistrationViewController: UIViewController {
             contentView.widthAnchor.constraint(equalTo: scrollView.widthAnchor),
             
             logoImageView.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
-            logoImageView.topAnchor.constraint(equalTo: contentView.safeAreaLayoutGuide.topAnchor, constant: 24),
+            logoImageView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 24),
             logoImageView.widthAnchor.constraint(equalToConstant: 147),
             logoImageView.heightAnchor.constraint(equalToConstant: 100),
             
@@ -138,14 +182,17 @@ final class RegistrationViewController: UIViewController {
             
             stack.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 16),
             stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
-            stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -13),
+            stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             
-            alreadyButton.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -2),
-            alreadyButton.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
-            
-            registerButton.bottomAnchor.constraint(equalTo: alreadyButton.topAnchor, constant: -16),
+            registerButton.topAnchor.constraint(equalTo: stack.bottomAnchor, constant: 40),
             registerButton.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             registerButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+            registerButton.heightAnchor.constraint(equalToConstant: 44),
+            
+            alreadyButton.topAnchor.constraint(equalTo: registerButton.bottomAnchor, constant: 16),
+            alreadyButton.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
+            alreadyButton.heightAnchor.constraint(equalToConstant: 44),
+            alreadyButton.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -24),
             
             
             loginTF.heightAnchor.constraint(equalToConstant: 44),
@@ -154,22 +201,98 @@ final class RegistrationViewController: UIViewController {
             passwordTF.heightAnchor.constraint(equalToConstant: 44),
             confirmTF.heightAnchor.constraint(equalToConstant: 44),
             birthdayTF.heightAnchor.constraint(equalToConstant: 44),
-            genderControl.heightAnchor.constraint(equalToConstant: 36),
-            registerButton.heightAnchor.constraint(equalToConstant: 44),
-            alreadyButton.heightAnchor.constraint(equalToConstant: 44)
+            genderControl.heightAnchor.constraint(equalToConstant: 36)
         ])
+        
+        [loginTF,emailTF,nameTF,passwordTF,confirmTF,birthdayTF].forEach{
+            $0.delegate = self
+        }
+        
+        let tap = UITapGestureRecognizer(target: self, action: #selector(closeKeyboard))
+        tap.cancelsTouchesInView = false
+        view.addGestureRecognizer(tap)
     }
     
-    @objc private func backToLogin() {
-        navigationController?.popViewController(animated: true)
+    private func setupDatePicker(){
+        birthdayTF.inputView = datePicker
+        birthdayTF.inputAccessoryView = datePickerToolBar
     }
     
+    private func setupKeyboard(){
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardWillShow),
+            name: UIResponder.keyboardWillShowNotification,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardWillHide),
+            name: UIResponder.keyboardWillHideNotification,
+            object: nil
+        )
+    }
+    
+    @objc private func keyboardWillShow(notif: NSNotification){
+        guard let keyboardFrame = notif.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else {
+            return
+        }
+        let content = UIEdgeInsets(top: 0, left: 0, bottom: keyboardFrame.height, right: 0)
+        scrollView.contentInset = content
+        scrollView.scrollIndicatorInsets = content
+    }
+    @objc private func keyboardWillHide(notif: NSNotification){
+        scrollView.contentInset = .zero
+        scrollView.scrollIndicatorInsets = .zero
+    }
+    
+    @objc private func loginChange(){_ = ValidationService.validLogin(loginTF, loginError)}
+    @objc private func emailChange(){_ = ValidationService.validEmail(emailTF, emailError)}
+    @objc private func nameChange(){_ = ValidationService.validName(nameTF, nameError)}
+    @objc private func passwordChange(){_ = ValidationService.validPassword(passwordTF, passwordError)}
+    @objc private func confirmChange(){_ = ValidationService.passwordMatch(passwordTF, confirmTF, confirmError)}
+    @objc private func birthdayChange(){_ = ValidationService.validBirthday(birthdayTF, birthdayError, checkDate)}
+    
+    private func validateAllFileds(){
+        let isLoginValid = ValidationService.validLogin(loginTF, loginError)
+        let isEmailValid = ValidationService.validEmail(emailTF, emailError)
+        let isNameValid = ValidationService.validName(nameTF, nameError)
+        let isPasswordValid = ValidationService.validPassword(passwordTF, passwordError)
+        let isConfirmValid = ValidationService.passwordMatch(passwordTF, confirmTF, confirmError)
+        let isBirthdayValid = ValidationService.validBirthday(birthdayTF, birthdayError, checkDate)
+        
+        let allValid = isLoginValid && isEmailValid && isNameValid && isPasswordValid && isConfirmValid && isBirthdayValid
+        
+        registerButton.isEnabled = allValid
+        registerButton.alpha = allValid ? 1.0 : 0.5
+    }
+    
+    
+    @objc private func closeKeyboard(){view.endEditing(true)}
+    
+    @objc private func backToLogin(){navigationController?.popViewController(animated: true)}
+    
+    @objc private func datePickerDone(){birthdayTF.resignFirstResponder()}
+    
+    var checkDate: Date?
     @objc private func dateChange() {
-        
+        checkDate = datePicker.date
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.locale = Locale(identifier: "ru_RU")
+        birthdayTF.text = formatter.string(from: datePicker.date)
+        validateAllFileds()
     }
     
-    @objc private func registerTap(){
+    @objc private func registerTap() {
+        print("Регистрация:")
+        print("Логин: \(loginTF.text ?? "")")
+        print("Email: \(emailTF.text ?? "")")
+        print("Имя: \(nameTF.text ?? "")")
+        print("Пол: \(genderControl.selectedSegmentIndex == 0 ? "Мужчина" : "Женщина")")
+        print("Дата: \(birthdayTF.text ?? "")")
         
+        //Alamofire пока что тут тест
     }
 }
 

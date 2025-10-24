@@ -15,8 +15,6 @@ func makeTextField(_ placeholder: String, isSecure: Bool = false, rightImageSyst
     
     tf.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 0))
     tf.leftViewMode = .always
-    tf.rightView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 0))
-    tf.rightViewMode = .always
     
     if let name = rightImageSystemName {
         let iv = UIImageView(image: UIImage(systemName: name))
@@ -27,9 +25,24 @@ func makeTextField(_ placeholder: String, isSecure: Bool = false, rightImageSyst
         iv.center = container.center
         container.addSubview(iv)
         tf.rightView = container
+        tf.rightViewMode = .always
+    }
+    else{
+        tf.rightView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 0))
+        tf.rightViewMode = .always
     }
     
     tf.attributedPlaceholder = NSAttributedString(string: placeholder, attributes: [.foregroundColor: UIColor.lightGray])
     tf.translatesAutoresizingMaskIntoConstraints = false
     return tf
+}
+
+func makeError() -> UILabel{
+    let label = UILabel()
+    label.textColor = .red
+    label.font = .systemFont(ofSize: 12)
+    label.numberOfLines = 0
+    label.isHidden = true
+    label.translatesAutoresizingMaskIntoConstraints = false
+    return label
 }

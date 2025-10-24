@@ -11,7 +11,20 @@ final class LoginViewController: UIViewController {
     }()
     
     private lazy var loginTextField = makeTextField("Логин")
+    private lazy var loginError = makeError()
     private lazy var passwordTextField = makeTextField("Пароль")
+    private lazy var passwordError = makeError()
+    
+    private lazy var stack: UIStackView = {
+        let s = UIStackView(arrangedSubviews:[
+            loginTextField, loginError,
+            passwordTextField, passwordError
+        ])
+        s.axis = .vertical
+        s.spacing = 16
+        s.translatesAutoresizingMaskIntoConstraints = false
+        return s
+    }()
     
     private lazy var loginButton: UIButton = {
         let button = UIButton(type: .system)
@@ -25,6 +38,8 @@ final class LoginViewController: UIViewController {
         
         button.addTarget(self, action: #selector(loginButtonTapped), for: .touchUpInside)
         button.translatesAutoresizingMaskIntoConstraints = false
+        button.isEnabled = false
+        button.alpha = 0.5
         return button
     }()
     
@@ -45,54 +60,38 @@ final class LoginViewController: UIViewController {
     }
     
     required init?(coder: NSCoder){
-        fatalError("init hasn`t been initialied")
+        fatalError("init hasn`t been initialied logVC")
     }
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        setup()
-    }
-    
-    func setup(){
         view.backgroundColor = .black
-        setupLogo()
-        setupTextFields()
-        setupButton()
-    }
-    
-    
-    private func setupLogo() {
-            view.addSubview(logoImageView)
-            NSLayoutConstraint.activate([
-                logoImageView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-                logoImageView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 32),
-                logoImageView.widthAnchor.constraint(equalToConstant: 250),
-                logoImageView.heightAnchor.constraint(equalToConstant: 170)
-            ])
-        }
+        setup()
         
-    private func setupTextFields() {
-        view.addSubview(loginTextField)
-        view.addSubview(passwordTextField)
-        
-        NSLayoutConstraint.activate([
-            loginTextField.topAnchor.constraint(equalTo: logoImageView.bottomAnchor, constant: 97),
-            loginTextField.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 19),
-            loginTextField.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -13),
-            loginTextField.heightAnchor.constraint(equalToConstant: 44),
-            
-            passwordTextField.topAnchor.constraint(equalTo: loginTextField.bottomAnchor, constant: 16),
-            passwordTextField.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 19),
-            passwordTextField.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -13),
-            passwordTextField.heightAnchor.constraint(equalToConstant: 44)
-        ])
+        loginTextField.addTarget(self, action: #selector(loginChange), for: .editingChanged)
+        passwordTextField.addTarget(self, action: #selector(passwordChange()), for: .editingChanged)
     }
-    
-    private func setupButton() {
+
+    private func setup() {
+        view.addSubview(logoImageView)
+        view.addSubview(stack)
         view.addSubview(loginButton)
         view.addSubview(registrationButton)
+        
             
         NSLayoutConstraint.activate([
+            logoImageView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            logoImageView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 32),
+            logoImageView.widthAnchor.constraint(equalToConstant: 250),
+            logoImageView.heightAnchor.constraint(equalToConstant: 170),
+            
+            stack.topAnchor.constraint(equalTo: logoImageView.bottomAnchor, constant: 97),
+            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            
+            loginTextField.heightAnchor.constraint(equalToConstant: 44),
+            passwordTextField.heightAnchor.constraint(equalToConstant: 44),
+            
             registrationButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -2),
             registrationButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             
@@ -101,26 +100,37 @@ final class LoginViewController: UIViewController {
             loginButton.bottomAnchor.constraint(equalTo: registrationButton.topAnchor, constant: -16),
             loginButton.heightAnchor.constraint(equalToConstant: 44)
         ])
+        
+        loginTextField.delegate = self
+        passwordTextField.delegate = self
+        
+        let tap = UITapGestureRecognizer(target: self, action: #selector(closeKeyboard))
+        tap.cancelsTouchesInView = false
+        view.addGestureRecognizer(tap)
     }
     
+    private func validateAllFileds(){
+        let isLoginValid = ValidationService.validLogin(loginTextField, loginError)
+        let isPasswordValid = ValidationService.validPassword(passwordTextField, passwordError)
+        
+        let allValid = isLoginValid && isPasswordValid
+        
+        loginButton.isEnabled = allValid
+        loginButton.alpha = allValid ? 1.0 : 0.5
+    }
     
     @objc private func loginButtonTapped() {
-        guard let login = loginTextField.text, !login.isEmpty, let password = passwordTextField.text, !password.isEmpty else {
-            showAlert(message: "Пожалуйста, заполните все поля")
-            return
-        }
-        print("Вход: логин = \(login), пароль = \(password)")
-        
-    }
-        
-    @objc private func registrationButtonTapped() {
-        navigationController?.pushViewController(RegistrationViewController(), animated: true)
+        print("Вход: логин = \(loginTextField.text!), пароль = \(passwordTextField.text!)")
+        navigationController?.pushViewController(MainScreenViewController(), animated: true)
     }
     
-    private func showAlert(message: String) {
-        let alert = UIAlertController(title: "Ошибка", message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
-        present(alert, animated: true)
+    @objc private func loginChange(){_ = ValidationService.validLogin(loginTextField, loginError)}
+    @objc private func passwordChange(){validateAllFileds()}
+    
+    @objc private func closeKeyboard(){view.endEditing(true)}
+    
+    @objc private func registrationButtonTapped() {
+        navigationController?.pushViewController(RegistrationViewController(), animated: true)
     }
     
 }
