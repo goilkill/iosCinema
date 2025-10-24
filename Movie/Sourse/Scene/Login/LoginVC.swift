@@ -1,4 +1,5 @@
 import UIKit
+import Alamofire
 
 final class LoginViewController: UIViewController {
     
@@ -69,7 +70,7 @@ final class LoginViewController: UIViewController {
         setup()
         
         loginTextField.addTarget(self, action: #selector(loginChange), for: .editingChanged)
-        passwordTextField.addTarget(self, action: #selector(passwordChange()), for: .editingChanged)
+        passwordTextField.addTarget(self, action: #selector(passwordChange), for: .editingChanged)
     }
 
     private func setup() {
@@ -121,6 +122,10 @@ final class LoginViewController: UIViewController {
     
     @objc private func loginButtonTapped() {
         print("Вход: логин = \(loginTextField.text!), пароль = \(passwordTextField.text!)")
+        
+        //тут alamofire апишка подключить
+        
+        
         navigationController?.pushViewController(MainScreenViewController(), animated: true)
     }
     

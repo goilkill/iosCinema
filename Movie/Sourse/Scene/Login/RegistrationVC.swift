@@ -1,4 +1,5 @@
 import UIKit
+import Alamofire
 
 final class RegistrationViewController: UIViewController {
     
@@ -275,6 +276,7 @@ final class RegistrationViewController: UIViewController {
     @objc private func datePickerDone(){birthdayTF.resignFirstResponder()}
     
     var checkDate: Date?
+    
     @objc private func dateChange() {
         checkDate = datePicker.date
         let formatter = DateFormatter()
@@ -292,7 +294,7 @@ final class RegistrationViewController: UIViewController {
         print("Пол: \(genderControl.selectedSegmentIndex == 0 ? "Мужчина" : "Женщина")")
         print("Дата: \(birthdayTF.text ?? "")")
         
-        //Alamofire пока что тут тест
+        //Alamofire тут апишку подключить
     }
 }
 
