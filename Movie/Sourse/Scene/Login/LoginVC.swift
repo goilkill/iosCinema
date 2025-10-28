@@ -1,113 +1,59 @@
 import UIKit
+import Alamofire
 
 final class LoginViewController: UIViewController {
-    private let accentColor = UIColor(red: 253/255, green: 112/255, blue: 61/255, alpha: 1)
     
     private lazy var logoImageView: UIImageView = {
         let imageView = UIImageView()
-        
         imageView.image = .logo
         imageView.contentMode = .scaleAspectFit
         imageView.translatesAutoresizingMaskIntoConstraints = false
         return imageView
     }()
     
-    private lazy var loginTextField: UITextField = {
-        let textField = UITextField()
-        textField.placeholder = "Логин"
-        textField.textColor = accentColor
-        textField.font = UIFont.systemFont(ofSize: 16)
-        textField.borderStyle = .none
-        textField.backgroundColor = .clear
-        textField.autocapitalizationType = .none
-        textField.autocorrectionType = .no
-        
-        textField.layer.borderWidth = 1
-        textField.layer.borderColor = UIColor.white.cgColor
-        textField.layer.cornerRadius = 8
-        
+    private lazy var loginTextField = makeTextField("Логин")
+    private lazy var loginError = makeError()
+    private lazy var passwordTextField = makeTextField("Пароль")
+    private lazy var passwordError = makeError()
     
-        textField.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 0))
-        textField.leftViewMode = .always
-        textField.rightView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 0))
-        textField.rightViewMode = .always
-        
-        
-        textField.attributedPlaceholder = NSAttributedString(
-            string: "Логин",
-            attributes: [NSAttributedString.Key.foregroundColor: UIColor.lightGray]
-        )
-        
-        textField.translatesAutoresizingMaskIntoConstraints = false
-        
-        
-        
-        return textField
+    private lazy var stack: UIStackView = {
+        let s = UIStackView(arrangedSubviews:[
+            loginTextField, loginError,
+            passwordTextField, passwordError
+        ])
+        s.axis = .vertical
+        s.spacing = 16
+        s.translatesAutoresizingMaskIntoConstraints = false
+        return s
     }()
     
-    
-    private lazy var passwordTextField: UITextField = {
-            let textField = UITextField()
-            textField.placeholder = "Пароль"
-            textField.textColor = accentColor
-            textField.font = UIFont.systemFont(ofSize: 16)
-            textField.borderStyle = .none
-            textField.backgroundColor = .clear
-            textField.isSecureTextEntry = true
-            textField.autocapitalizationType = .none
-            textField.autocorrectionType = .no
-            
-            
-            textField.layer.borderWidth = 1
-            textField.layer.borderColor = UIColor.white.cgColor
-            textField.layer.cornerRadius = 8
-            
-            
-            textField.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 0))
-            textField.leftViewMode = .always
-            textField.rightView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 0))
-            textField.rightViewMode = .always
-            
-            textField.attributedPlaceholder = NSAttributedString(
-                string: "Пароль",
-                attributes: [NSAttributedString.Key.foregroundColor: UIColor.lightGray]
-            )
-            
-            textField.translatesAutoresizingMaskIntoConstraints = false
-            return textField
-        }()
-
-    
     private lazy var loginButton: UIButton = {
-            let button = UIButton(type: .system)
-            button.setTitle("Войти", for: .normal)
-            button.setTitleColor(accentColor, for: .normal)
-            button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 18)
-            button.backgroundColor = .clear
-
-            button.layer.borderWidth = 1
-            button.layer.borderColor = UIColor.white.cgColor
-            button.layer.cornerRadius = 8
-            
-            button.addTarget(self, action: #selector(loginButtonTapped), for: .touchUpInside)
-            
-            button.translatesAutoresizingMaskIntoConstraints = false
-            return button
-        }()
+        let button = UIButton(type: .system)
+        button.setTitle("Войти", for: .normal)
+        button.setTitleColor(.assetOrange, for: .normal)
+        button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 16)
         
+        button.layer.borderColor = UIColor.white.cgColor
+        button.layer.borderWidth = 1
+        button.layer.cornerRadius = 4
         
-        private lazy var registrationButton: UIButton = {
-            let button = UIButton(type: .system)
-            button.setTitle("Регистрация", for: .normal)
-            button.setTitleColor(accentColor, for: .normal)
-            button.titleLabel?.font = UIFont.systemFont(ofSize: 16)
-            button.backgroundColor = .clear
-            
-            button.addTarget(self, action: #selector(registrationButtonTapped), for: .touchUpInside)
-            
-            button.translatesAutoresizingMaskIntoConstraints = false
-            return button
-        }()
+        button.addTarget(self, action: #selector(loginButtonTapped), for: .touchUpInside)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.isEnabled = false
+        button.alpha = 0.5
+        return button
+    }()
+    
+    private lazy var registrationButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setTitle("Регистрация", for: .normal)
+        button.setTitleColor(.assetOrange, for: .normal)
+        button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 16)
+        
+        button.addTarget(self, action: #selector(registrationButtonTapped), for: .touchUpInside)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        return button
+    }()
     
     
     init(){
@@ -115,96 +61,81 @@ final class LoginViewController: UIViewController {
     }
     
     required init?(coder: NSCoder){
-        fatalError("init hasn`t been initialied")
+        fatalError("init hasn`t been initialied logVC")
     }
-    
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        setup()
-    }
-    
-    func setup(){
         view.backgroundColor = .black
-        setupLogo()
-        setupTextFields()
-        setupLoginButton()
-        setupRegistrationButton()
+        setup()
         
+        loginTextField.addTarget(self, action: #selector(loginChange), for: .editingChanged)
+        passwordTextField.addTarget(self, action: #selector(passwordChange), for: .editingChanged)
     }
-    
-    private func setupLogo() {
-            view.addSubview(logoImageView)
-            NSLayoutConstraint.activate([
-                logoImageView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-                logoImageView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 24),
-                logoImageView.widthAnchor.constraint(equalToConstant: 200),
-                logoImageView.heightAnchor.constraint(equalToConstant: 135)
-            ])
-        }
-        
-        
-    private func setupTextFields() {
-        view.addSubview(loginTextField)
-        view.addSubview(passwordTextField)
-        
-        NSLayoutConstraint.activate([
-            loginTextField.topAnchor.constraint(equalTo: logoImageView.bottomAnchor, constant: 24),
-            loginTextField.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
-            loginTextField.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
-            loginTextField.heightAnchor.constraint(equalToConstant: 50),
-            
-            passwordTextField.topAnchor.constraint(equalTo: loginTextField.bottomAnchor, constant: 16),
-            passwordTextField.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
-            passwordTextField.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
-            passwordTextField.heightAnchor.constraint(equalToConstant: 50)
-        ])
-    }
-    private func setupLoginButton() {
-            view.addSubview(loginButton)
-            
-            NSLayoutConstraint.activate([
-                loginButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
-                loginButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
-                loginButton.heightAnchor.constraint(equalToConstant: 50)
-            ])
-        }
-        
-       
-    private func setupRegistrationButton() {
+
+    private func setup() {
+        view.addSubview(logoImageView)
+        view.addSubview(stack)
+        view.addSubview(loginButton)
         view.addSubview(registrationButton)
         
+            
         NSLayoutConstraint.activate([
-            registrationButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -24),
+            logoImageView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            logoImageView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 32),
+            logoImageView.widthAnchor.constraint(equalToConstant: 250),
+            logoImageView.heightAnchor.constraint(equalToConstant: 170),
+            
+            stack.topAnchor.constraint(equalTo: logoImageView.bottomAnchor, constant: 97),
+            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            
+            loginTextField.heightAnchor.constraint(equalToConstant: 44),
+            passwordTextField.heightAnchor.constraint(equalToConstant: 44),
+            
+            registrationButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -2),
             registrationButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            loginButton.bottomAnchor.constraint(equalTo: registrationButton.topAnchor, constant: -16)
+            
+            loginButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            loginButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            loginButton.bottomAnchor.constraint(equalTo: registrationButton.topAnchor, constant: -16),
+            loginButton.heightAnchor.constraint(equalToConstant: 44)
         ])
+        
+        loginTextField.delegate = self
+        passwordTextField.delegate = self
+        
+        let tap = UITapGestureRecognizer(target: self, action: #selector(closeKeyboard))
+        tap.cancelsTouchesInView = false
+        view.addGestureRecognizer(tap)
     }
     
-    
-    
-    
-    
+    private func validateAllFileds(){
+        let isLoginValid = ValidationService.validLogin(loginTextField, loginError)
+        let isPasswordValid = ValidationService.validPassword(passwordTextField, passwordError)
+        
+        let allValid = isLoginValid && isPasswordValid
+        
+        loginButton.isEnabled = allValid
+        loginButton.alpha = allValid ? 1.0 : 0.5
+    }
     
     @objc private func loginButtonTapped() {
-        guard let login = loginTextField.text, !login.isEmpty,
-              let password = passwordTextField.text, !password.isEmpty else {
-            showAlert(message: "Пожалуйста, заполните все поля")
-            return
-        }
-        print("Вход: логин = \(login), пароль = \(password)")
+        print("Вход: логин = \(loginTextField.text!), пароль = \(passwordTextField.text!)")
         
+        //тут alamofire апишка подключить
+        
+        
+        navigationController?.pushViewController(MainScreenViewController(), animated: true)
     }
-        
-        @objc private func registrationButtonTapped() {
-            let vc = RegistrationViewController()
-            navigationController?.pushViewController(vc, animated: true)
-        }
     
-    private func showAlert(message: String) {
-            let alert = UIAlertController(title: "Ошибка", message: message, preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "OK", style: .default))
-            present(alert, animated: true)
-        }
+    @objc private func loginChange(){_ = ValidationService.validLogin(loginTextField, loginError)}
+    @objc private func passwordChange(){validateAllFileds()}
+    
+    @objc private func closeKeyboard(){view.endEditing(true)}
+    
+    @objc private func registrationButtonTapped() {
+        navigationController?.pushViewController(RegistrationViewController(), animated: true)
+    }
     
 }
