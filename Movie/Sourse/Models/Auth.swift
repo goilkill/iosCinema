@@ -4,4 +4,6 @@ struct LoginRequest: Codable {
     let password: String
 }
 
-
+struct TokenResponse: Decodable, Sendable {
+    let token: String
+}

@@ -11,10 +11,10 @@ final class LoginViewController: UIViewController {
         return imageView
     }()
     
-    private lazy var loginTextField = makeTextField("Логин")
-    private lazy var loginError = makeError()
-    private lazy var passwordTextField = makeTextField("Пароль")
-    private lazy var passwordError = makeError()
+    private lazy var loginTextField = createCommonShape.makeTextField("Логин")
+    private lazy var loginError = createCommonShape.makeError()
+    private lazy var passwordTextField = createCommonShape.makeTextField("Пароль")
+    private lazy var passwordError = createCommonShape.makeError()
     
     private lazy var stack: UIStackView = {
         let s = UIStackView(arrangedSubviews:[
@@ -95,6 +95,8 @@ final class LoginViewController: UIViewController {
             
             registrationButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -2),
             registrationButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            registrationButton.heightAnchor.constraint(equalToConstant: 32),
+            registrationButton.widthAnchor.constraint(equalToConstant: 343),
             
             loginButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             loginButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),

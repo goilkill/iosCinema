@@ -1,4 +1,5 @@
 import UIKit
+import KeychainSwift
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
@@ -8,7 +9,17 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = (scene as? UIWindowScene) else { return }
         self.window = UIWindow(windowScene: windowScene)
-        let nav = UINavigationController(rootViewController: LoginViewController())
+        
+        let keyChain = KeychainSwift()
+        let token = keyChain.get("")
+        let nav : UINavigationController
+        if token != nil{
+            nav = UINavigationController(rootViewController: LoginViewController())
+        }
+        else{
+            nav = UINavigationController(rootViewController: LoginViewController())
+        }
+        
         nav.setNavigationBarHidden(true, animated: false)
         self.window?.rootViewController = nav
         self.window?.makeKeyAndVisible()

@@ -33,24 +33,26 @@ final class RegistrationViewController: UIViewController {
         return l
     }()
     
-    private lazy var loginTF = makeTextField("Логин")
-    private lazy var emailTF = makeTextField("Email")
-    private lazy var nameTF = makeTextField("Имя")
-    private lazy var passwordTF = makeTextField("Пароль", isSecure: true)
-    private lazy var confirmTF = makeTextField("Подтвердите пароль", isSecure: true)
-    private lazy var birthdayTF = makeTextField("Дата рождения", rightImageSystemName: "calendar")
+    private lazy var loginTF = createCommonShape.makeTextField("Логин")
+    private lazy var emailTF = createCommonShape.makeTextField("Email")
+    private lazy var nameTF = createCommonShape.makeTextField("Имя")
+    private lazy var passwordTF = createCommonShape.makeTextField("Пароль", isSecure: true)
+    private lazy var confirmTF = createCommonShape.makeTextField("Подтвердите пароль", isSecure: true)
+    private lazy var birthdayTF = createCommonShape.makeTextField("Дата рождения", rightImageSystemName: "calendar")
     
-    private lazy var loginError = makeError()
-    private lazy var emailError = makeError()
-    private lazy var nameError = makeError()
-    private lazy var passwordError = makeError()
-    private lazy var confirmError = makeError()
-    private lazy var birthdayError = makeError()
+    private lazy var loginError = createCommonShape.makeError()
+    private lazy var emailError = createCommonShape.makeError()
+    private lazy var nameError = createCommonShape.makeError()
+    private lazy var passwordError = createCommonShape.makeError()
+    private lazy var confirmError = createCommonShape.makeError()
+    private lazy var birthdayError = createCommonShape.makeError()
 
     private lazy var datePicker: UIDatePicker = {
         let pick = UIDatePicker()
         pick.datePickerMode = .date
-        pick.preferredDatePickerStyle = .wheels
+        pick.preferredDatePickerStyle = .inline
+        pick.overrideUserInterfaceStyle = .dark
+        pick.tintColor = .assetOrange
         pick.locale = Locale(identifier: "ru_RU")
         pick.maximumDate = Calendar.current.date(byAdding: .year, value: -12, to: Date())
         pick.addTarget(self, action: #selector(dateChange), for: .valueChanged)
@@ -77,7 +79,7 @@ final class RegistrationViewController: UIViewController {
         
         sc.layer.borderWidth = 1
         sc.layer.borderColor = UIColor.white.cgColor
-        sc.layer.cornerRadius = 8
+        sc.layer.cornerRadius = 4
         sc.translatesAutoresizingMaskIntoConstraints = false
         return sc
     }()
@@ -185,16 +187,16 @@ final class RegistrationViewController: UIViewController {
             stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             
-            registerButton.topAnchor.constraint(equalTo: stack.bottomAnchor, constant: 40),
+            registerButton.topAnchor.constraint(equalTo: stack.bottomAnchor, constant: 94),
             registerButton.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             registerButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             registerButton.heightAnchor.constraint(equalToConstant: 44),
             
             alreadyButton.topAnchor.constraint(equalTo: registerButton.bottomAnchor, constant: 16),
-            alreadyButton.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
-            alreadyButton.heightAnchor.constraint(equalToConstant: 44),
-            alreadyButton.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -24),
-            
+            alreadyButton.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            alreadyButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+            alreadyButton.heightAnchor.constraint(equalToConstant: 32),
+            alreadyButton.widthAnchor.constraint(equalToConstant: 343),
             
             loginTF.heightAnchor.constraint(equalToConstant: 44),
             emailTF.heightAnchor.constraint(equalToConstant: 44),
