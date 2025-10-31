@@ -11,10 +11,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         self.window = UIWindow(windowScene: windowScene)
         
         let keyChain = KeychainSwift()
-        let token = keyChain.get("")
+        let token = keyChain.get("AuthToken")
         let nav : UINavigationController
         if token != nil{
-            nav = UINavigationController(rootViewController: LoginViewController())
+            nav = UINavigationController(rootViewController: TabBarController())
         }
         else{
             nav = UINavigationController(rootViewController: LoginViewController())

@@ -134,11 +134,35 @@ final class RegistrationViewController: UIViewController {
         return s
     }()
     
+    var animateLogoOnAppear = false
+    
     init() {
         super.init(nibName: nil, bundle: nil)
     }
     required init?(coder: NSCoder) {
         fatalError("init hasn`t been initialied regVC")
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        if (animateLogoOnAppear) {
+            logoImageView.transform = CGAffineTransform(scaleX: 1.6, y: 1.6)
+            logoImageView.alpha = 0.0
+        }
+    }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard animateLogoOnAppear else { return }
+        UIView.animate(withDuration: 0.35,
+                       delay: 0.0,
+                       usingSpringWithDamping: 0.9,
+                       initialSpringVelocity: 0.5,
+                       options: [.curveEaseInOut]) {
+            self.logoImageView.transform = .identity
+            self.logoImageView.alpha = 1.0
+        }
+        
     }
     
     override func viewDidLoad() {
@@ -197,7 +221,7 @@ final class RegistrationViewController: UIViewController {
             stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             
-            registerButton.topAnchor.constraint(equalTo: stack.bottomAnchor, constant: 84),
+            registerButton.topAnchor.constraint(equalTo: stack.bottomAnchor, constant: 94),
             registerButton.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             registerButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             registerButton.heightAnchor.constraint(equalToConstant: 44),

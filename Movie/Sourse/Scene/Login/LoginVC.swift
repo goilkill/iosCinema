@@ -73,6 +73,25 @@ final class LoginViewController: UIViewController {
         fatalError("init hasn`t been initialied logVC")
     }
     
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        logoImageView.transform = CGAffineTransform(scaleX: 1.6, y: 1.6)
+        logoImageView.alpha = 0.0
+    }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        UIView.animate(withDuration: 0.35,
+                       delay: 0.0,
+                       usingSpringWithDamping: 0.9,
+                       initialSpringVelocity: 0.5,
+                       options: [.curveEaseInOut]) {
+            self.logoImageView.transform = .identity
+            self.logoImageView.alpha = 1.0
+        }
+        
+    }
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
@@ -80,6 +99,12 @@ final class LoginViewController: UIViewController {
         
         loginTextField.addTarget(self, action: #selector(loginChange), for: .editingChanged)
         passwordTextField.addTarget(self, action: #selector(passwordChange), for: .editingChanged)
+    }
+    
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        logoImageView.transform = CGAffineTransform(scaleX: 1.6, y: 1.6)
+        logoImageView.alpha = 0.2
     }
 
     private func setup() {
@@ -174,7 +199,9 @@ final class LoginViewController: UIViewController {
     @objc private func closeKeyboard(){ view.endEditing(true) }
     
     @objc private func registrationButtonTapped() {
-        navigationController?.pushViewController(RegistrationViewController(), animated: true)
+        let next = RegistrationViewController()
+        next.animateLogoOnAppear = true
+        navigationController?.pushViewController(next, animated: true)
     }
     
     private func showAlert(title: String = "Ошибка", message: String) {
