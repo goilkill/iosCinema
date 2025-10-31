@@ -286,12 +286,12 @@ final class RegistrationViewController: UIViewController {
         scrollView.scrollIndicatorInsets = .zero
     }
     
-    @objc private func loginChange(){_ = ValidationService.validLogin(loginTF, loginError)}
-    @objc private func emailChange(){_ = ValidationService.validEmail(emailTF, emailError)}
-    @objc private func nameChange(){_ = ValidationService.validName(nameTF, nameError)}
-    @objc private func passwordChange(){_ = ValidationService.validPassword(passwordTF, passwordError)}
-    @objc private func confirmChange(){_ = ValidationService.passwordMatch(passwordTF, confirmTF, confirmError)}
-    @objc private func birthdayChange(){_ = ValidationService.validBirthday(birthdayTF, birthdayError, checkDate)}
+    @objc private func loginChange(){ValidationService.validLogin(loginTF, loginError)}
+    @objc private func emailChange(){ValidationService.validEmail(emailTF, emailError)}
+    @objc private func nameChange(){ValidationService.validName(nameTF, nameError)}
+    @objc private func passwordChange(){ValidationService.validPassword(passwordTF, passwordError)}
+    @objc private func confirmChange(){ValidationService.passwordMatch(passwordTF, confirmTF, confirmError)}
+    @objc private func birthdayChange(){ValidationService.validBirthday(birthdayTF, birthdayError, checkDate)}
     
     private func validateAllFileds() {
         let isLoginValid = ValidationService.validLogin(loginTF, loginError)

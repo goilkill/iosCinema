@@ -193,7 +193,7 @@ final class LoginViewController: UIViewController {
         }
     }
     
-    @objc private func loginChange() {_ = ValidationService.validLogin(loginTextField, loginError)}
+    @objc private func loginChange() {ValidationService.validLogin(loginTextField, loginError)}
     @objc private func passwordChange() {validateAllFileds()}
     
     @objc private func closeKeyboard(){ view.endEditing(true) }
