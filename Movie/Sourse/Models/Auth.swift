@@ -1,9 +1,4 @@
 
-struct LoginRequest: Codable {
-    let username: String
-    let password: String
-}
-
-struct TokenResponse: Decodable, Sendable {
+struct TokenModel: Decodable, Sendable{
     let token: String
 }
