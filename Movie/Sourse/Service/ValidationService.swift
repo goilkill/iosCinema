@@ -1,6 +1,9 @@
 import UIKit
 
+
 final class ValidationService{
+    
+    @discardableResult
     static func validEmail(_ emailTF: UITextField,_ label: UILabel) -> Bool{
         guard let text = emailTF.text, !text.isEmpty else {
             showError(for: emailTF, label: label, message: "Email не может быть пустым")
@@ -17,6 +20,7 @@ final class ValidationService{
         return true
     }
     
+    @discardableResult
     static func validPassword(_ passwordTF: UITextField,_ label: UILabel) -> Bool{
         guard let text = passwordTF.text, !text.isEmpty, text.count >= 6 else {
             showError(for: passwordTF, label: label, message: "Минимум 6 символов")
@@ -26,6 +30,7 @@ final class ValidationService{
         return true
     }
     
+    @discardableResult
     static func passwordMatch(_ passwordTF: UITextField,_ confirmTF: UITextField,_ label: UILabel) -> Bool{
         guard let text = confirmTF.text, !text.isEmpty, text == passwordTF.text else {
             showError(for: confirmTF, label: label, message: "Пароли не совпадают")
@@ -35,6 +40,7 @@ final class ValidationService{
         return true
     }
     
+    @discardableResult
     static func validLogin(_ loginTF: UITextField,_ label: UILabel)-> Bool{
         guard let text = loginTF.text, !text.isEmpty, text.count >= 3 else {
             showError(for: loginTF, label: label, message: "Минимум 3 символа")
@@ -44,6 +50,7 @@ final class ValidationService{
         return true
     }
     
+    @discardableResult
     static func validName(_ nameTF: UITextField,_ label: UILabel)-> Bool{
         guard let text = nameTF.text, !text.isEmpty, text.count >= 2 else {
             showError(for: nameTF, label: label, message: "Минимум 2 символа")
@@ -53,6 +60,7 @@ final class ValidationService{
         return true
     }
     
+    @discardableResult
     static func validBirthday(_ birthdayTF: UITextField,_ label: UILabel,_ selectedDate: Date?) -> Bool{
         guard selectedDate != nil else {
             showError(for: birthdayTF, label: label, message: "Выберите дату рождения")

@@ -11,10 +11,10 @@ final class LoginViewController: UIViewController {
         return imageView
     }()
     
-    private lazy var loginTextField = makeTextField("Логин")
-    private lazy var loginError = makeError()
-    private lazy var passwordTextField = makeTextField("Пароль")
-    private lazy var passwordError = makeError()
+    private lazy var loginTextField = createCommonShape.makeTextField("Логин")
+    private lazy var loginError = createCommonShape.makeError()
+    private lazy var passwordTextField = createCommonShape.makeTextField("Пароль")
+    private lazy var passwordError = createCommonShape.makeError()
     
     private lazy var stack: UIStackView = {
         let s = UIStackView(arrangedSubviews:[
@@ -55,6 +55,15 @@ final class LoginViewController: UIViewController {
         return button
     }()
     
+    private lazy var activityIndicator: UIActivityIndicatorView = {
+        let indicator = UIActivityIndicatorView()
+        indicator.color = .assetOrange
+        indicator.style = .medium
+        indicator.hidesWhenStopped = true
+        indicator.translatesAutoresizingMaskIntoConstraints = false
+        return indicator
+    }()
+    
     
     init(){
         super.init(nibName: nil, bundle: nil)
@@ -62,6 +71,25 @@ final class LoginViewController: UIViewController {
     
     required init?(coder: NSCoder){
         fatalError("init hasn`t been initialied logVC")
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        logoImageView.transform = CGAffineTransform(scaleX: 1.6, y: 1.6)
+        logoImageView.alpha = 0.0
+    }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        UIView.animate(withDuration: 0.35,
+                       delay: 0.0,
+                       usingSpringWithDamping: 0.9,
+                       initialSpringVelocity: 0.5,
+                       options: [.curveEaseInOut]) {
+            self.logoImageView.transform = .identity
+            self.logoImageView.alpha = 1.0
+        }
+        
     }
     
     override func viewDidLoad() {
@@ -72,12 +100,19 @@ final class LoginViewController: UIViewController {
         loginTextField.addTarget(self, action: #selector(loginChange), for: .editingChanged)
         passwordTextField.addTarget(self, action: #selector(passwordChange), for: .editingChanged)
     }
+    
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        logoImageView.transform = CGAffineTransform(scaleX: 1.6, y: 1.6)
+        logoImageView.alpha = 0.2
+    }
 
     private func setup() {
         view.addSubview(logoImageView)
         view.addSubview(stack)
         view.addSubview(loginButton)
         view.addSubview(registrationButton)
+        view.addSubview(activityIndicator)
         
             
         NSLayoutConstraint.activate([
@@ -95,11 +130,16 @@ final class LoginViewController: UIViewController {
             
             registrationButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -2),
             registrationButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            registrationButton.heightAnchor.constraint(equalToConstant: 32),
+            registrationButton.widthAnchor.constraint(equalToConstant: 343),
             
             loginButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             loginButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             loginButton.bottomAnchor.constraint(equalTo: registrationButton.topAnchor, constant: -16),
-            loginButton.heightAnchor.constraint(equalToConstant: 44)
+            loginButton.heightAnchor.constraint(equalToConstant: 44),
+            
+            activityIndicator.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            activityIndicator.centerYAnchor.constraint(equalTo: view.centerYAnchor)
         ])
         
         loginTextField.delegate = self
@@ -121,21 +161,58 @@ final class LoginViewController: UIViewController {
     }
     
     @objc private func loginButtonTapped() {
-        print("Вход: логин = \(loginTextField.text!), пароль = \(passwordTextField.text!)")
+        view.endEditing(true)
         
-        //тут alamofire апишка подключить
+        guard let login = loginTextField.text, !login.isEmpty,
+              let password = passwordTextField.text, !password.isEmpty else {
+            showAlert(message: "Заполните все поля!")
+            return
+        }
         
+        activityIndicator.startAnimating()
+        loginButton.isEnabled = false
+        loginButton.alpha = 0.5
         
-        navigationController?.pushViewController(MainScreenViewController(), animated: true)
+        AuthService.shared.login(username: login, password: password){ [weak self] result in
+            
+            DispatchQueue.main.async{
+                self?.activityIndicator.stopAnimating()
+                self?.loginButton.isEnabled = true
+                self?.loginButton.alpha = 1.0
+                
+                switch result{
+                case .success(let data):
+                    print("Вход успешен! Вход - \(data)")
+                    self?.navigateToMainScreen()
+                    
+                case .failure(let error):
+                    print("Ошибка входа - \(error)")
+                    self?.showAlert(message: error.localizedDescription)
+                }
+            }
+        }
     }
     
-    @objc private func loginChange(){_ = ValidationService.validLogin(loginTextField, loginError)}
-    @objc private func passwordChange(){validateAllFileds()}
+    @objc private func loginChange() {ValidationService.validLogin(loginTextField, loginError)}
+    @objc private func passwordChange() {validateAllFileds()}
     
-    @objc private func closeKeyboard(){view.endEditing(true)}
+    @objc private func closeKeyboard(){ view.endEditing(true) }
     
     @objc private func registrationButtonTapped() {
-        navigationController?.pushViewController(RegistrationViewController(), animated: true)
+        let next = RegistrationViewController()
+        next.animateLogoOnAppear = true
+        navigationController?.pushViewController(next, animated: true)
+    }
+    
+    private func showAlert(title: String = "Ошибка", message: String) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
+        
+    }
+    
+    private func navigateToMainScreen() {
+        navigationController?.pushViewController(MainScreenViewController(), animated: true)
     }
     
 }
