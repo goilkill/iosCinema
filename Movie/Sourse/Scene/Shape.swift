@@ -2,7 +2,7 @@ import UIKit
 
 final class createCommonShape{
     
-    static func makeTextField(_ placeholder: String, isSecure: Bool = false, rightImageSystemName: String? = nil) -> UITextField {
+    static func makeTextField(_ placeholder: String, isSecure: Bool = false, rightImageSystemName: String? = nil, isEnable: Bool = true) -> UITextField {
         let tf = UITextField()
         tf.textColor = .assetOrange
         tf.font = .systemFont(ofSize: 14)
@@ -10,6 +10,7 @@ final class createCommonShape{
         tf.autocapitalizationType = .none
         tf.autocorrectionType = .no
         tf.isSecureTextEntry = isSecure
+        tf.isEnabled = isEnable
         
         tf.layer.borderWidth = 1
         tf.layer.borderColor = UIColor.white.cgColor
@@ -47,5 +48,14 @@ final class createCommonShape{
         label.isHidden = true
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
+    }
+    
+    static func makeLabel(_ text: String) -> UILabel {
+        let lb = UILabel()
+        lb.text = text
+        lb.textColor = .lableProfile
+        lb.font = .systemFont(ofSize: 16)
+        lb.translatesAutoresizingMaskIntoConstraints = false
+        return lb
     }
 }

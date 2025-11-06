@@ -1,4 +1,4 @@
 
-struct TokenModel: Decodable, Sendable{
+struct TokenModel: Decodable {
     let token: String
 }

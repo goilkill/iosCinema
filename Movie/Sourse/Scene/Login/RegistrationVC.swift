@@ -83,8 +83,8 @@ final class RegistrationViewController: UIViewController {
         sc.selectedSegmentIndex = 0
         sc.selectedSegmentTintColor = .assetOrange
         sc.backgroundColor = .clear
-        sc.setTitleTextAttributes([.foregroundColor: UIColor.lightGray, .font: UIFont.systemFont(ofSize: 16)], for: .normal)
-        sc.setTitleTextAttributes([.foregroundColor: UIColor.black, .font: UIFont.systemFont(ofSize: 16)], for: .selected)
+        sc.setTitleTextAttributes([.foregroundColor: UIColor.lableProfile, .font: UIFont.systemFont(ofSize: 16)], for: .normal)
+        sc.setTitleTextAttributes([.foregroundColor: UIColor.white, .font: UIFont.systemFont(ofSize: 16)], for: .selected)
         
         sc.layer.borderWidth = 1
         sc.layer.borderColor = UIColor.white.cgColor
@@ -333,7 +333,16 @@ final class RegistrationViewController: UIViewController {
     }
     
     private func navigateToMainScreen() {
-        navigationController?.setViewControllers([MainScreenViewController()], animated: true)
+        guard let window = view.window else {
+            return
+        }
+        
+        let nav = UINavigationController(rootViewController: TabBarController())
+        nav.setNavigationBarHidden(true, animated: false)
+        
+        window.rootViewController = nav
+        window.makeKeyAndVisible()
+        UIView.transition(with: window, duration: 0.3, options: .transitionCrossDissolve, animations: nil)
     }
     
     @objc private func registerTap() {

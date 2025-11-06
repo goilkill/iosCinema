@@ -9,7 +9,7 @@ final class AuthService{
     private let keychain = KeychainSwift()
     private let baseURL = URL(string: "https://react-midterm.kreosoft.space/api/account")!
     
-    private init(){}
+    private init() { }
     
     func registration(username: String,
                       name:String,
@@ -79,7 +79,8 @@ final class AuthService{
             "password": password
         ]
         
-        AF.request("\(baseURL)/login",
+        AF.request(
+            "\(baseURL)/login",
                    method: .post,
                    parameters: logRequest,
                    encoding: JSONEncoding.default)

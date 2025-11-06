@@ -13,7 +13,7 @@ final class LoginViewController: UIViewController {
     
     private lazy var loginTextField = createCommonShape.makeTextField("Логин")
     private lazy var loginError = createCommonShape.makeError()
-    private lazy var passwordTextField = createCommonShape.makeTextField("Пароль")
+    private lazy var passwordTextField = createCommonShape.makeTextField("Пароль", isSecure: true)
     private lazy var passwordError = createCommonShape.makeError()
     
     private lazy var stack: UIStackView = {
@@ -212,7 +212,16 @@ final class LoginViewController: UIViewController {
     }
     
     private func navigateToMainScreen() {
-        navigationController?.pushViewController(MainScreenViewController(), animated: true)
+        guard let window = view.window else {
+            return
+        }
+        
+        let nav = UINavigationController(rootViewController: TabBarController())
+        nav.setNavigationBarHidden(true, animated: false)
+        
+        window.rootViewController = nav
+        window.makeKeyAndVisible()
+        UIView.transition(with: window, duration: 0.3, options: .transitionCrossDissolve, animations: nil)
     }
     
 }
