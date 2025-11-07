@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DC817C472EBDE42600046301 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = DC817C462EBDE42600046301 /* Kingfisher */; };
 		DCDF90992EA80A34004BFD2E /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = DCDF90982EA80A34004BFD2E /* Alamofire */; };
 		DCDF909E2EA80A85004BFD2E /* KeychainSwift in Frameworks */ = {isa = PBXBuildFile; productRef = DCDF909D2EA80A85004BFD2E /* KeychainSwift */; };
 /* End PBXBuildFile section */
@@ -41,6 +42,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DC817C472EBDE42600046301 /* Kingfisher in Frameworks */,
 				DCDF909E2EA80A85004BFD2E /* KeychainSwift in Frameworks */,
 				DCDF90992EA80A34004BFD2E /* Alamofire in Frameworks */,
 			);
@@ -87,6 +89,7 @@
 			packageProductDependencies = (
 				DCDF90982EA80A34004BFD2E /* Alamofire */,
 				DCDF909D2EA80A85004BFD2E /* KeychainSwift */,
+				DC817C462EBDE42600046301 /* Kingfisher */,
 			);
 			productName = Movie;
 			productReference = DC9D0E6C2E98DAD500FB3D65 /* Movie.app */;
@@ -119,6 +122,7 @@
 			packageReferences = (
 				DCDF90972EA80A34004BFD2E /* XCRemoteSwiftPackageReference "Alamofire" */,
 				DCDF909C2EA80A85004BFD2E /* XCRemoteSwiftPackageReference "keychain-swift" */,
+				DC817C452EBDE42600046301 /* XCRemoteSwiftPackageReference "Kingfisher" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = DC9D0E6D2E98DAD500FB3D65 /* Products */;
@@ -358,6 +362,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		DC817C452EBDE42600046301 /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/Kingfisher";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 8.6.1;
+			};
+		};
 		DCDF90972EA80A34004BFD2E /* XCRemoteSwiftPackageReference "Alamofire" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/Alamofire/Alamofire";
@@ -377,6 +389,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		DC817C462EBDE42600046301 /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DC817C452EBDE42600046301 /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			productName = Kingfisher;
+		};
 		DCDF90982EA80A34004BFD2E /* Alamofire */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = DCDF90972EA80A34004BFD2E /* XCRemoteSwiftPackageReference "Alamofire" */;

@@ -5,7 +5,8 @@ final class ProfileService {
     
     static let share = ProfileService()
     private let keychain = KeychainSwift()
-    private let baseURL = URL(string: "https://react-midterm.kreosoft.space/api/account/profile")!
+    private let infoURL = URL(string: "https://react-midterm.kreosoft.space/api/account/profile")!
+    private let logoutURL = URL(string: "https://react-midterm.kreosoft.space/api/account/logout")!
     
     private init() { }
     
@@ -21,7 +22,7 @@ final class ProfileService {
             ]
             
             AF.request(
-                baseURL,
+                infoURL,
                 method: .get,
                 encoding: JSONEncoding.default,
                 headers: headers
@@ -52,8 +53,34 @@ final class ProfileService {
             }
         }
     
-    func logout(){
-        keychain.delete("AuthToken")
+    
+    func logout(completion: @escaping (Result<String, Error>) -> Void) {
+        AF.request(
+            logoutURL,
+            method: .post,
+            encoding: JSONEncoding.default
+        ).responseData( ){ response in
+            switch response.result{
+            case .success(_):
+                guard let result = response.response else {
+                    return
+                }
+                
+                switch result.statusCode {
+                case 200...299:
+                    self.keychain.delete("AuthToken")
+                    completion(.success("Log out complete"))
+                case 400...499:
+                    completion(.failure(NSError(domain: "Client error", code: result.statusCode)))
+                default:
+                    completion(.failure(NSError(domain: "Server error", code: result.statusCode)))
+                }
+                
+            case .failure(let error):
+                print("error - \(error)")
+            }
+            
+        }
     }
 }
     

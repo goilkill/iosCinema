@@ -2,18 +2,27 @@ import UIKit
 
 final class createCommonShape{
     
-    static func makeTextField(_ placeholder: String, isSecure: Bool = false, rightImageSystemName: String? = nil, isEnable: Bool = true) -> UITextField {
+    static func makeTextField(
+        _ placeholder: String,
+        isSecure: Bool = false,
+        rightImageSystemName: String? = nil,
+        isEnable: Bool = true,
+        colorBorder: UIColor = UIColor.white,
+        text: String = "",
+        textColor : UIColor = .assetOrange
+    ) -> UITextField {
         let tf = UITextField()
-        tf.textColor = .assetOrange
+        tf.textColor = textColor
         tf.font = .systemFont(ofSize: 14)
         tf.backgroundColor = .clear
         tf.autocapitalizationType = .none
         tf.autocorrectionType = .no
         tf.isSecureTextEntry = isSecure
         tf.isEnabled = isEnable
+        tf.text = text
         
         tf.layer.borderWidth = 1
-        tf.layer.borderColor = UIColor.white.cgColor
+        tf.layer.borderColor = colorBorder.cgColor
         tf.layer.cornerRadius = 8
         
         tf.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 0))

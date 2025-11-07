@@ -81,13 +81,12 @@ final class ProfileViewController : UIViewController {
         super.init(nibName: nil, bundle: nil)
     }
     required init?(coder: NSCoder) {
-        fatalError("init hasn`t been initialied regVC")
+        fatalError("init hasn`t been initialied profileVC")
     }
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         loadData()
-        
     }
     
     private func loadData() {
@@ -154,7 +153,16 @@ final class ProfileViewController : UIViewController {
     }
     
     @objc private func logoutTap(){
-        ProfileService.share.logout()
+        ProfileService.share.logout { [weak self] result in
+            DispatchQueue.main.async {
+                switch result{
+                case .success(_):
+                    break
+                case .failure(let error):
+                    self?.showAlert(message: "Ошибка выхода из профиля: \(error)")
+                }
+            }
+        }
         guard let window = view.window else {
             return
         }
@@ -176,18 +184,9 @@ final class ProfileViewController : UIViewController {
     }
     
     private func formatBirthDate(_ dateString: String) -> String? {
-        let isoFormatter = ISO8601DateFormatter()
-        isoFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        isoFormatter.timeZone = TimeZone(secondsFromGMT: 0)
-        
-        guard let date = isoFormatter.date(from: dateString) else {
-            return dateString
-        }
-        
-        let formatter = DateFormatter()
-        formatter.dateFormat = "dd.MM.yyyy"
-        formatter.locale = Locale(identifier: "ru_RU")
-        
-        return formatter.string(from: date)
+        let datePart = String(dateString.prefix(10))    
+        let comps = datePart.split(separator: "-")
+        guard comps.count == 3 else { return dateString }
+        return "\(comps[2]).\(comps[1]).\(comps[0])"
     }
 }

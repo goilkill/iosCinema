@@ -5,7 +5,7 @@ struct InfoAcc : Codable {
     let email: String
     let avatarLink: String?
     let name: String
-    let birthDate: String
+    var birthDate: String
     let gender: Int
 }
 
