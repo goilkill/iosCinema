@@ -4,15 +4,15 @@ import Alamofire
 final class ProfileService {
     
     static let share = ProfileService()
-    private let keychain = KeychainSwift()
+    private let keyChain = KeychainSwift()
     private let infoURL = URL(string: "https://react-midterm.kreosoft.space/api/account/profile")!
     private let logoutURL = URL(string: "https://react-midterm.kreosoft.space/api/account/logout")!
     
     private init() { }
     
     func infoAccount(
-        completion: @escaping (Result<InfoAcc, Error>) -> Void) {
-            guard let token = keychain.get("AuthToken") else {
+        completion: @escaping (Result<InfoAcc, Error>) -> Void) async {
+            guard let token = keyChain.get("AuthToken") else {
                 print("dont have token!")
                 return
             }
@@ -48,7 +48,7 @@ final class ProfileService {
                     }
                     
                 case .failure(let error):
-                    print("error - \(error)")
+                    completion(.failure(error))
                 }
             }
         }
@@ -68,7 +68,7 @@ final class ProfileService {
                 
                 switch result.statusCode {
                 case 200...299:
-                    self.keychain.delete("AuthToken")
+                    self.keyChain.delete("AuthToken")
                     completion(.success("Log out complete"))
                 case 400...499:
                     completion(.failure(NSError(domain: "Client error", code: result.statusCode)))
@@ -77,7 +77,7 @@ final class ProfileService {
                 }
                 
             case .failure(let error):
-                print("error - \(error)")
+                completion(.failure(error))
             }
             
         }

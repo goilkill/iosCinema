@@ -90,14 +90,16 @@ final class ProfileViewController : UIViewController {
     }
     
     private func loadData() {
-        ProfileService.share.infoAccount{ [weak self] result in
-            DispatchQueue.main.async {
-                switch result{
-                case .success(let data):
-                    self?.infoAccount = data
-                    self?.fillProfile()
-                case .failure(let error):
-                    self?.showAlert(message: "Ошибка загрузки профиля: \(error)")
+        Task {
+            await ProfileService.share.infoAccount{ [weak self] result in
+                DispatchQueue.main.async {
+                    switch result{
+                    case .success(let data):
+                        self?.infoAccount = data
+                        self?.fillProfile()
+                    case .failure(let error):
+                        self?.showAlert(message: "Ошибка загрузки профиля: \(error)")
+                    }
                 }
             }
         }
