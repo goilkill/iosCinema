@@ -11,7 +11,7 @@ final class CollectionCell: UITableViewCell {
         iconBg.layer.cornerRadius = 22
         return iconBg
     }()
-    
+
     private lazy var iconView: UIImageView = {
         let iconView = UIImageView()
         iconView.translatesAutoresizingMaskIntoConstraints = false
@@ -19,7 +19,7 @@ final class CollectionCell: UITableViewCell {
         iconView.contentMode = .scaleAspectFit
         return iconView
     }()
-    
+
     private lazy var titleLabel: UILabel = {
         let titleLabel = UILabel()
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -27,7 +27,7 @@ final class CollectionCell: UITableViewCell {
         titleLabel.textColor = .white
         return titleLabel
     }()
-    
+
     private lazy var accessoryImageView: UIImageView = {
         let img = UIImageView()
         img.image = .arrow
@@ -35,12 +35,12 @@ final class CollectionCell: UITableViewCell {
         img.translatesAutoresizingMaskIntoConstraints = false
         return img
     }()
-    
+
     private lazy var spacer: UIView = {
-        let lb = UIView()
-        lb.backgroundColor = .clear
-        lb.translatesAutoresizingMaskIntoConstraints = false
-        return lb
+        let space = UIView()
+        space.backgroundColor = .clear
+        space.translatesAutoresizingMaskIntoConstraints = false
+        return space
     }()
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
@@ -71,7 +71,7 @@ final class CollectionCell: UITableViewCell {
             spacer.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             spacer.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
             spacer.heightAnchor.constraint(equalToConstant: 48),
-            
+
             iconBg.leadingAnchor.constraint(equalTo: spacer.leadingAnchor, constant: 16),
             iconBg.centerYAnchor.constraint(equalTo: spacer.centerYAnchor),
             iconBg.widthAnchor.constraint(equalToConstant: 44),
@@ -84,14 +84,14 @@ final class CollectionCell: UITableViewCell {
 
             titleLabel.leadingAnchor.constraint(equalTo: iconBg.trailingAnchor, constant: 12),
             titleLabel.centerYAnchor.constraint(equalTo: spacer.centerYAnchor),
-            
+
             accessoryImageView.centerYAnchor.constraint(equalTo: spacer.centerYAnchor),
             accessoryImageView.trailingAnchor.constraint(equalTo: spacer.trailingAnchor, constant: -16),
             accessoryImageView.widthAnchor.constraint(equalToConstant: 12),
             accessoryImageView.heightAnchor.constraint(equalToConstant: 21)
         ])
     }
-    
+
     func configure(with collection: MovieCollection) {
         titleLabel.text = collection.name
         iconView.image = UIImage(named: collection.iconName)

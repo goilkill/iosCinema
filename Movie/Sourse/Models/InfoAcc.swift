@@ -1,5 +1,4 @@
-
-struct InfoAcc : Codable {
+struct InfoAcc: Codable {
     let id: String
     let nickName: String
     let email: String
@@ -8,4 +7,3 @@ struct InfoAcc : Codable {
     var birthDate: String
     let gender: Int
 }
-

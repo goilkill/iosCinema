@@ -3,4 +3,3 @@ struct MovieCollection: Codable {
     var name: String
     var iconName: String
 }
-

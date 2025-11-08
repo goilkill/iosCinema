@@ -1,7 +1,5 @@
-
-
-struct MoviePageList: Codable{
-    let movies : [MovieElementModel]
+struct MoviePageList: Codable {
+    let movies: [MovieElementModel]
     let pageInfo: PageInfoModel
 }
 
@@ -18,7 +16,6 @@ struct MovieElementModel: Codable {
 struct GenreModel: Codable {
     let id: String
     let name: String
-    
 }
 
 struct RewiewsModel: Codable {
@@ -31,7 +28,6 @@ struct PageInfoModel: Codable {
     let pageCount: Int
     let currentPage: Int
 }
-
 
 struct MovieMainModel {
     let headerId: String
@@ -48,4 +44,36 @@ struct FavoritesModel {
 struct Config {
     let mainFilmPoster: String
     let films: [String]
+}
+
+struct MovieDetailModel: Codable {
+    let id: String
+    let name: String
+    let poster: String
+    let year: Int
+    let country: String
+    let genres: [GenreModel]
+    let reviews: [ReviewDetailModel]
+    let time: Int
+    let tagline: String
+    let description: String
+    let director: String
+    let budget: Int
+    let fees: Int
+    let ageLimit: Int
+}
+
+struct ReviewDetailModel: Codable {
+    let id: String
+    let rating: Int
+    let reviewText: String
+    let isAnonymous: Bool
+    let createDateTime: String
+    let author: AuthorModel
+}
+
+struct AuthorModel: Codable {
+    let userId: String
+    let nickName: String
+    let avatar: String?
 }
