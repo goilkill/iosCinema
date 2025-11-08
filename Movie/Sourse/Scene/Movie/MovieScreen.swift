@@ -18,19 +18,19 @@ struct MovieDetailView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         ZStack(alignment: .bottomLeading) {
-                            AsyncImage(url: URL(string: movie.poster)) { image in
-                                image
-                                    .resizable()
-                                    .aspectRatio(contentMode: .fill)
-                            } placeholder: {
-                                Rectangle()
-                                    .fill(Color.gray.opacity(0.3))
-                                    .overlay {
-                                        ProgressView()
-                                    }
-                            }
+                        AsyncImage(url: URL(string: movie.poster)) { image in
+                            image
+                                .resizable()
+                                .aspectRatio(contentMode: .fill)
+                        } placeholder: {
+                            Rectangle()
+                                .fill(Color.gray.opacity(0.3))
+                                .overlay {
+                                    ProgressView()
+                                }
+                        }
                             .frame(height: 500)
-                            .clipped()
+                        .clipped()
 
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(movie.name)
@@ -82,8 +82,8 @@ struct MovieDetailView: View {
                                 .foregroundColor(.white)
                                 .padding(.horizontal, 16)
                             VStack(alignment: .leading, spacing: 12) {
-                                HStack(spacing: 12) {
-                                    Text("\(movie.year)")
+                            HStack(spacing: 12) {
+                                Text("\(movie.year)")
                                     Text("•")
                                     Text(movie.country)
                                     if movie.time > 0 {
@@ -95,8 +95,8 @@ struct MovieDetailView: View {
                                 .foregroundColor(.white)
                                 if !movie.tagline.isEmpty {
                                     Text(movie.tagline)
-                                        .font(.system(size: 16))
-                                        .foregroundColor(.gray)
+                                    .font(.system(size: 16))
+                                    .foregroundColor(.gray)
                                         .italic()
                                 }
 
@@ -104,7 +104,7 @@ struct MovieDetailView: View {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text("Режиссёр")
                                             .font(.system(size: 14))
-                                            .foregroundColor(.gray)
+                                    .foregroundColor(.gray)
                                         Text(movie.director)
                                             .font(.system(size: 16))
                                             .foregroundColor(.white)
@@ -117,7 +117,7 @@ struct MovieDetailView: View {
                                             .font(.system(size: 14))
                                             .foregroundColor(.gray)
                                         Text("$\(formatNumber(movie.budget))")
-                                            .font(.system(size: 16))
+                                    .font(.system(size: 16))
                                             .foregroundColor(.white)
                                     }
                                 }
@@ -126,7 +126,7 @@ struct MovieDetailView: View {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text("Сборы в мире")
                                             .font(.system(size: 14))
-                                            .foregroundColor(.gray)
+                                    .foregroundColor(.gray)
                                         Text("$\(formatNumber(movie.fees))")
                                             .font(.system(size: 16))
                                             .foregroundColor(.white)
@@ -143,7 +143,7 @@ struct MovieDetailView: View {
                         }
                         .padding(.bottom, 24)
 
-                        if !movie.genres.isEmpty {
+                            if !movie.genres.isEmpty {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text("Жанры")
                                     .font(.system(size: 20, weight: .semibold))
@@ -151,16 +151,16 @@ struct MovieDetailView: View {
                                     .padding(.horizontal, 16)
 
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 100))], alignment: .leading, spacing: 8) {
-                                    ForEach(movie.genres, id: \.id) { genre in
-                                        Text(genre.name)
-                                            .font(.system(size: 14))
-                                            .foregroundColor(.white)
-                                            .padding(.horizontal, 12)
-                                            .padding(.vertical, 6)
-                                            .background(Color.orange)
-                                            .cornerRadius(12)
+                                        ForEach(movie.genres, id: \.id) { genre in
+                                            Text(genre.name)
+                                                .font(.system(size: 14))
+                                                .foregroundColor(.white)
+                                                .padding(.horizontal, 12)
+                                                .padding(.vertical, 6)
+                                                .background(Color.orange)
+                                                .cornerRadius(12)
+                                        }
                                     }
-                                }
                                 .padding(.horizontal, 16)
                             }
                             .padding(.bottom, 24)
@@ -169,7 +169,7 @@ struct MovieDetailView: View {
                         VStack(alignment: .leading, spacing: 16) {
                             HStack {
                                 Text("Отзывы")
-                                    .font(.system(size: 20, weight: .semibold))
+                                        .font(.system(size: 20, weight: .semibold))
                                     .foregroundColor(.white)
                                 Spacer()
 
@@ -182,7 +182,7 @@ struct MovieDetailView: View {
                             }
                             .padding(.horizontal, 16)
                             if !movie.reviews.isEmpty {
-                                ForEach(movie.reviews, id: \.id) { review in
+                                    ForEach(movie.reviews, id: \.id) { review in
                                     ReviewRowView(review: review)
                                         .padding(.horizontal, 16)
                                 }
@@ -203,6 +203,19 @@ struct MovieDetailView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button(action: {
+                    // Возврат на предыдущий экран через UIKit
+                    if let topViewController = getTopViewController(),
+                       let navController = topViewController.navigationController {
+                        navController.popViewController(animated: true)
+                    }
+                }, label: {
+                    Image(systemName: "chevron.left")
+                        .foregroundColor(.white)
+                        .font(.system(size: 18, weight: .semibold))
+                })
+            }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button(action: {
                     isFavorite.toggle()
@@ -234,6 +247,27 @@ struct MovieDetailView: View {
         formatter.numberStyle = .decimal
         formatter.groupingSeparator = " "
         return formatter.string(from: NSNumber(value: number)) ?? "\(number)"
+    }
+    private func getTopViewController() -> UIViewController? {
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let window = windowScene.windows.first(where: { $0.isKeyWindow }) else {
+            return nil
+        }
+        var topViewController = window.rootViewController
+        while let presented = topViewController?.presentedViewController {
+            topViewController = presented
+        }
+        if let navController = topViewController as? UINavigationController {
+            return navController.topViewController
+        }
+        if let tabBarController = topViewController as? UITabBarController,
+           let selected = tabBarController.selectedViewController {
+            topViewController = selected
+            if let navController = selected as? UINavigationController {
+                return navController.topViewController
+            }
+        }
+        return topViewController
     }
 }
 
