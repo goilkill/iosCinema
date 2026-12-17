@@ -1,6 +1,5 @@
 import UIKit
 import Alamofire
-import KeychainSwift
 
 final class MovieService {
 
@@ -13,7 +12,7 @@ final class MovieService {
     private var isLoading = false
     private var movies: MovieMainModel?
     private let url = "https://react-midterm.kreosoft.space/api"
-    private let keyChain = KeychainSwift()
+    private let tokenStore = AuthTokenStore()
 
     func getMovies() {
         guard !isLoading else { return }
@@ -36,7 +35,7 @@ final class MovieService {
 
     private func _getMovies(page: Int, isFirstPage: Bool) async {
         isLoading = true
-        guard let token = keyChain.get("AuthToken") else {
+        guard let token = tokenStore.read() else {
             print("dont have token!")
             return
         }
@@ -108,7 +107,7 @@ final class MovieService {
     }
 
     func getMovieDetails(movieId: String) {
-        guard let token = keyChain.get("AuthToken") else {
+        guard let token = tokenStore.read() else {
             print("dont have token!")
             return
         }
