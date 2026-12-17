@@ -20,12 +20,7 @@ final class ValidationService {
 
     @discardableResult
     static func validPassword(_ passwordTF: UITextField, _ label: UILabel) -> Bool {
-        guard let text = passwordTF.text, !text.isEmpty, text.count >= 6 else {
-            showError(for: passwordTF, label: label, message: "Минимум 6 символов")
-            return false
-        }
-        hideError(for: passwordTF, label: label)
-        return true
+        validateMinimumLength(passwordTF, label: label, minimumLength: 6, message: "Минимум 6 символов")
     }
 
     @discardableResult
@@ -40,22 +35,12 @@ final class ValidationService {
 
     @discardableResult
     static func validLogin(_ loginTF: UITextField, _ label: UILabel) -> Bool {
-        guard let text = loginTF.text, !text.isEmpty, text.count >= 3 else {
-            showError(for: loginTF, label: label, message: "Минимум 3 символа")
-            return false
-        }
-        hideError(for: loginTF, label: label)
-        return true
+        validateMinimumLength(loginTF, label: label, minimumLength: 3, message: "Минимум 3 символа")
     }
 
     @discardableResult
     static func validName(_ nameTF: UITextField, _ label: UILabel) -> Bool {
-        guard let text = nameTF.text, !text.isEmpty, text.count >= 2 else {
-            showError(for: nameTF, label: label, message: "Минимум 2 символа")
-            return false
-        }
-        hideError(for: nameTF, label: label)
-        return true
+        validateMinimumLength(nameTF, label: label, minimumLength: 2, message: "Минимум 2 символа")
     }
 
     @discardableResult
@@ -65,6 +50,20 @@ final class ValidationService {
             return false
         }
         hideError(for: birthdayTF, label: label)
+        return true
+    }
+
+    private static func validateMinimumLength(
+        _ textField: UITextField,
+        label: UILabel,
+        minimumLength: Int,
+        message: String
+    ) -> Bool {
+        guard let text = textField.text, !text.isEmpty, text.count >= minimumLength else {
+            showError(for: textField, label: label, message: message)
+            return false
+        }
+        hideError(for: textField, label: label)
         return true
     }
 }
