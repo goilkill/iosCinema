@@ -10,12 +10,7 @@ final class AuthService {
 
     private init() { }
 
-    func registration(username: String,
-                      name: String,
-                      password: String,
-                      email: String,
-                      birthDate: Date,
-                      gender: Int,
+    func registration(_ request: RegistrationRequest,
                       completion: @escaping (Result<String, Error>) -> Void) {
 
         let iso = ISO8601DateFormatter()
@@ -23,12 +18,12 @@ final class AuthService {
         iso.timeZone = TimeZone(secondsFromGMT: 0)
 
         let regRequest: [String: Any] = [
-            "userName": username,
-            "name": name,
-            "password": password,
-            "email": email,
-            "birthDate": iso.string(from: birthDate),
-            "gender": gender
+            "userName": request.username,
+            "name": request.name,
+            "password": request.password,
+            "email": request.email,
+            "birthDate": iso.string(from: request.birthDate),
+            "gender": request.gender
         ]
 
         AF.request("\(baseURL)/register",

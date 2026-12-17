@@ -356,14 +356,15 @@ extension RegistrationViewController {
         registerButton.isEnabled = false
         registerButton.alpha = 0.5
 
-        AuthService.shared.registration(
+        let request = RegistrationRequest(
             username: login,
             name: name,
             password: password,
             email: email,
             birthDate: bitrthDay,
             gender: gender
-        ) { [weak self] result in
+        )
+        AuthService.shared.registration(request) { [weak self] result in
 
             DispatchQueue.main.async {
                 self?.activityIndicator.stopAnimating()
