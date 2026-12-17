@@ -341,62 +341,83 @@ extension RegistrationViewController {
 
 extension RegistrationViewController {
     @objc private func registerTap() {
+        guard let request = makeRegistrationRequest() else {
+            showAlert(message: "Заполните все поля!")
+            return
+        }
+
+        setRegistrationInProgress(true)
+        submitRegistration(request)
+    }
+
+    private func makeRegistrationRequest() -> RegistrationRequest? {
         guard let login = loginTF.text,
               let email = emailTF.text,
               let name = nameTF.text,
               let password = passwordTF.text,
-              let bitrthDay = checkDate
+              let birthDate = checkDate
         else {
-            showAlert(message: "Заполните все поля!")
-            return
+            return nil
         }
-        let gender = genderControl.selectedSegmentIndex
 
-        activityIndicator.startAnimating()
-        registerButton.isEnabled = false
-        registerButton.alpha = 0.5
-
-        let request = RegistrationRequest(
+        return RegistrationRequest(
             username: login,
             name: name,
             password: password,
             email: email,
-            birthDate: bitrthDay,
-            gender: gender
+            birthDate: birthDate,
+            gender: genderControl.selectedSegmentIndex
         )
+    }
+
+    private func setRegistrationInProgress(_ isInProgress: Bool) {
+        if isInProgress {
+            activityIndicator.startAnimating()
+        } else {
+            activityIndicator.stopAnimating()
+        }
+        registerButton.isEnabled = !isInProgress
+        registerButton.alpha = isInProgress ? 0.5 : 1.0
+    }
+
+    private func submitRegistration(_ request: RegistrationRequest) {
         AuthService.shared.registration(request) { [weak self] result in
-
             DispatchQueue.main.async {
-                self?.activityIndicator.stopAnimating()
-                self?.registerButton.isEnabled = true
-                self?.registerButton.alpha = 1.0
-
-                switch result {
-                case .success(let data):
-                    print("Регистрация успешна! Токен: \(data)")
-                    print("Данные:")
-                    print("  Логин: \(name)")
-                    print("  Email: \(email)")
-                    print("  Имя: \(name)")
-                    print("  Пол: \(gender == 0 ? "Мужчина" : "Женщина")")
-                    print("  Дата рождения: \(bitrthDay)")
-
-                    let successAlert = UIAlertController(
-                        title: "Успех!",
-                        message: "Регистрация прошла успешно",
-                        preferredStyle: .alert
-                    )
-                    successAlert.addAction(UIAlertAction(title: "OK", style: .default) { _ in
-                        self?.navigateToMainScreen()
-                    })
-                    self?.present(successAlert, animated: true)
-
-                case .failure(let error):
-                    print("Ошибка входа - \(error)")
-                    self?.showAlert(message: error.localizedDescription)
-                }
+                self?.handleRegistrationResult(result, request: request)
             }
         }
+    }
+
+    private func handleRegistrationResult(_ result: Result<String, Error>, request: RegistrationRequest) {
+        setRegistrationInProgress(false)
+
+        switch result {
+        case .success(let data):
+            print("Регистрация успешна! Токен: \(data)")
+            print("Данные:")
+            print("  Логин: \(request.name)")
+            print("  Email: \(request.email)")
+            print("  Имя: \(request.name)")
+            print("  Пол: \(request.gender == 0 ? "Мужчина" : "Женщина")")
+            print("  Дата рождения: \(request.birthDate)")
+            showRegistrationSuccess()
+
+        case .failure(let error):
+            print("Ошибка входа - \(error)")
+            showAlert(message: error.localizedDescription)
+        }
+    }
+
+    private func showRegistrationSuccess() {
+        let alert = UIAlertController(
+            title: "Успех!",
+            message: "Регистрация прошла успешно",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "OK", style: .default) { [weak self] _ in
+            self?.navigateToMainScreen()
+        })
+        present(alert, animated: true)
     }
 }
 
