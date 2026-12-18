@@ -36,3 +36,15 @@ classDiagram
     }
     RegistrationViewController ..> AuthService : отправляет анкету
 ```
+
+### Как разошлись действия по методам
+
+Раньше все шаги были внутри `registerTap()`. Теперь из него видно порядок вызовов, а за ответ отвечает отдельный метод.
+
+```mermaid
+flowchart LR
+    tap["registerTap()"] --> form["makeRegistrationRequest()<br/>Собрать анкету"]
+    form --> loading["setRegistrationInProgress(true)<br/>Включить загрузку"]
+    loading --> submit["submitRegistration()<br/>Отправить запрос"]
+    submit -->|ответ| result["handleRegistrationResult()<br/>Показать успех или ошибку"]
+```
