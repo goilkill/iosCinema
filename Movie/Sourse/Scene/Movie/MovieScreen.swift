@@ -2,6 +2,7 @@ import SwiftUI
 internal import Combine
 
 struct MovieDetailView: View {
+    @Environment(\.dismiss) private var dismiss
     let movieId: String
     @StateObject private var viewModel = MovieDetailViewModel()
     @State private var isFavorite = false
@@ -205,11 +206,7 @@ struct MovieDetailView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 Button(action: {
-                    // Возврат на предыдущий экран через UIKit
-                    if let topViewController = getTopViewController(),
-                       let navController = topViewController.navigationController {
-                        navController.popViewController(animated: true)
-                    }
+                    dismiss()
                 }, label: {
                     Image(systemName: "chevron.left")
                         .foregroundColor(.white)
@@ -247,27 +244,6 @@ struct MovieDetailView: View {
         formatter.numberStyle = .decimal
         formatter.groupingSeparator = " "
         return formatter.string(from: NSNumber(value: number)) ?? "\(number)"
-    }
-    private func getTopViewController() -> UIViewController? {
-        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-              let window = windowScene.windows.first(where: { $0.isKeyWindow }) else {
-            return nil
-        }
-        var topViewController = window.rootViewController
-        while let presented = topViewController?.presentedViewController {
-            topViewController = presented
-        }
-        if let navController = topViewController as? UINavigationController {
-            return navController.topViewController
-        }
-        if let tabBarController = topViewController as? UITabBarController,
-           let selected = tabBarController.selectedViewController {
-            topViewController = selected
-            if let navController = selected as? UINavigationController {
-                return navController.topViewController
-            }
-        }
-        return topViewController
     }
 }
 
