@@ -1,7 +1,5 @@
 # Диаграммы классов регистрации
 
-[Issue #1 «Группы данных»](https://github.com/goilkill/iosCinema/issues/1)
-
 ## До рефакторинга
 
 ```mermaid
