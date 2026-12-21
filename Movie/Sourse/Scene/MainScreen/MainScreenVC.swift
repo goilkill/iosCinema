@@ -54,31 +54,26 @@ final class MainScreenViewController: UIViewController {
     }
 
     private func bindToService() {
-            service.onDidLoadMovies = { [weak self] model in
-                DispatchQueue.main.async {
-                    self?.headerView.configure(with: model)
-                    self?.movies = model.movies
-                    self?.tableView.tableHeaderView = self?.headerView
-                    self?.tableView.reloadData()
-                }
+        service.onDidLoadMovies = { [weak self] model in
+            guard let self else { return }
+            if let model {
+                headerView.configure(with: model)
+                tableView.tableHeaderView = headerView
+            } else {
+                tableView.tableHeaderView = nil
             }
-
-            service.onDidLoadNextPage = { [weak self] newMovies in
-                DispatchQueue.main.async {
-                    guard let self = self else { return }
-                    self.movies.append(contentsOf: newMovies)
-
-                    let startIndex = self.movies.count - newMovies.count
-                    let endIndex = self.movies.count - 1
-                    var indexPaths: [IndexPath] = []
-                    for ind in startIndex...endIndex {
-                        indexPaths.append(IndexPath(row: ind, section: 0))
-                    }
-
-                    self.tableView.insertRows(at: indexPaths, with: .none)
-                }
-            }
+            movies = model?.movies ?? []
+            tableView.reloadData()
         }
+
+        service.onDidLoadNextPage = { [weak self] newMovies in
+            guard let self, !newMovies.isEmpty else { return }
+            let start = movies.count
+            movies.append(contentsOf: newMovies)
+            let rows = (start..<movies.count).map { IndexPath(row: $0, section: 0) }
+            tableView.insertRows(at: rows, with: .none)
+        }
+    }
 
     private func showAlert(title: String = "Ошибка", message: String) {
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)

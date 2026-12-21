@@ -3,107 +3,65 @@ import Alamofire
 
 final class MovieService {
 
-    var onDidLoadMovies: ((MovieMainModel) -> Void)?
+    var onDidLoadMovies: ((MovieMainModel?) -> Void)?
     var onDidLoadNextPage: (([MovieElementModel]) -> Void)?
     var onDidLoadMovieDetails: ((MovieDetailModel) -> Void)?
 
     private var currentPage = 1
     private var totalPages = 1
     private var isLoading = false
-    private var movies: MovieMainModel?
     private let url = "https://react-midterm.kreosoft.space/api"
     private let tokenStore = AuthTokenStore()
 
     func getMovies() {
-        guard !isLoading else { return }
-        currentPage = 1
-        Task {
-            await _getMovies(page: currentPage, isFirstPage: true)
-        }
+        loadPage(1)
     }
+
     func getNextPage() {
-        guard !isLoading else { return }
         guard currentPage < totalPages else { return }
+        loadPage(currentPage + 1)
+    }
 
-        let nextPage = currentPage + 1
-        Task {
-            await _getMovies(page: nextPage, isFirstPage: false)
+    private func loadPage(_ page: Int) {
+        guard !isLoading, let token = tokenStore.read() else { return }
+        isLoading = true
+
+        let headers: HTTPHeaders = ["Authorization": "Bearer \(token)"]
+        AF.request("\(url)/movies/\(page)", headers: headers)
+            .validate(statusCode: 200..<300)
+            .responseDecodable(of: MoviePageList.self) { [weak self] response in
+                self?.handleMoviesResponse(response.result, requestedPage: page)
+            }
+    }
+
+    private func handleMoviesResponse(_ result: Result<MoviePageList, AFError>, requestedPage: Int) {
+        defer { isLoading = false }
+
+        switch result {
+        case .success(let page):
+            currentPage = page.pageInfo.currentPage
+            totalPages = page.pageInfo.pageCount
+            if requestedPage == 1 {
+                showFirstPage(page.movies)
+            } else {
+                onDidLoadNextPage?(page.movies)
+            }
+        case .failure(let error):
+            print("Не удалось загрузить страницу \(requestedPage): \(error.localizedDescription)")
         }
     }
 
-    init() { }
-
-    private func _getMovies(page: Int, isFirstPage: Bool) async {
-        isLoading = true
-        guard let token = tokenStore.read() else {
-            print("dont have token!")
+    private func showFirstPage(_ movies: [MovieElementModel]) {
+        guard let header = movies.first else {
+            onDidLoadMovies?(nil)
             return
         }
-
-        let headers: HTTPHeaders = [
-            "Authorization": "Bearer \(token)"
-        ]
-
-        AF.request(
-            "\(url)/movies/\(page)",
-            method: .get,
-            headers: headers
-        ).responseData { [weak self] response in
-            switch response.result {
-            case .success(let data):
-                guard let result = response.response else {
-                    return
-                }
-
-                switch result.statusCode {
-                case 200...299:
-                    do {
-                        let obj = try JSONDecoder().decode(MoviePageList.self, from: data)
-                        Task { [weak self] in
-                            await self?.handleSuccesReq(obj, isFirstPage: isFirstPage)
-                        }
-                        print("succes page \(page)")
-                    } catch {
-                        print("dont decoder")
-                        self?.isLoading = false
-                    }
-                case 400...499:
-                    print("Client error \(result.statusCode)")
-                    self?.isLoading = false
-                default:
-                    print("Server error \(result.statusCode)")
-                    self?.isLoading = false
-                }
-
-            case .failure(let error):
-                print("error - \(error)")
-                self?.isLoading = false
-            }
-        }
-    }
-
-    private func handleSuccesReq(_ result: MoviePageList, isFirstPage: Bool) async {
-        totalPages = result.pageInfo.pageCount
-        currentPage = result.pageInfo.currentPage
-
-        var moviesArray = result.movies
-
-        if isFirstPage {
-            let header = moviesArray.remove(at: 0)
-
-            let moviesModel: MovieMainModel = .init(
-                headerId: header.id,
-                headerImage: header.poster,
-                favorites: [],
-                movies: moviesArray
-            )
-
-            self.movies = moviesModel
-            onDidLoadMovies?(moviesModel)
-        } else {
-            onDidLoadNextPage?(moviesArray)
-        }
-        isLoading = false
+        onDidLoadMovies?(MovieMainModel(
+            headerId: header.id,
+            headerImage: header.poster,
+            favorites: [],
+            movies: Array(movies.dropFirst())
+        ))
     }
 
     func getMovieDetails(movieId: String) {
