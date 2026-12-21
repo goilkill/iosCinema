@@ -10,5 +10,5 @@ struct RegistrationRequest {
     let password: String
     let email: String
     let birthDate: Date
-    let gender: Int
+    let gender: AccountGender
 }

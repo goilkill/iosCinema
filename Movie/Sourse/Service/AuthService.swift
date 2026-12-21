@@ -22,7 +22,7 @@ final class AuthService {
             "password": request.password,
             "email": request.email,
             "birthDate": iso.string(from: request.birthDate),
-            "gender": request.gender
+            "gender": request.gender.rawValue
         ]
 
         AF.request("\(baseURL)/register",

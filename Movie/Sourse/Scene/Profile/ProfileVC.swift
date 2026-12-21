@@ -34,7 +34,7 @@ final class ProfileViewController: UIViewController {
 
     private lazy var genderLabel = CreateCommonShape.makeLabel("Пол")
     private lazy var genderControl: UISegmentedControl = {
-        let segCon = UISegmentedControl(items: ["Мужчина", "Женщина"])
+        let segCon = UISegmentedControl(items: AccountGender.allCases.map(\.title))
         segCon.selectedSegmentIndex = 0
         segCon.selectedSegmentTintColor = .assetOrange
         segCon.backgroundColor = .clear
@@ -185,7 +185,9 @@ final class ProfileViewController: UIViewController {
         nameProfile.text = infoAccount?.nickName
         nameTF.text = infoAccount?.name
         emailTF.text = infoAccount?.email
-        genderControl.selectedSegmentIndex = infoAccount?.gender ?? 0
+        let gender = AccountGender(rawValue: infoAccount?.gender ?? AccountGender.male.rawValue)
+        genderControl.selectedSegmentIndex = gender.flatMap { AccountGender.allCases.firstIndex(of: $0) }
+            ?? UISegmentedControl.noSegment
         birthdayTF.text = formatBirthDate(infoAccount?.birthDate ?? "")
     }
 

@@ -79,7 +79,7 @@ final class RegistrationViewController: UIViewController {
         return indicator
     }()
     private lazy var genderControl: UISegmentedControl = {
-        let segCon = UISegmentedControl(items: ["Мужчина", "Женщина"])
+        let segCon = UISegmentedControl(items: AccountGender.allCases.map(\.title))
         segCon.selectedSegmentIndex = 0
         segCon.selectedSegmentTintColor = .assetOrange
         segCon.backgroundColor = .clear
@@ -353,11 +353,14 @@ extension RegistrationViewController {
     }
 
     private func makeRegistrationRequest() -> RegistrationRequest? {
+        let genderOptions = AccountGender.allCases
+        let genderIndex = genderControl.selectedSegmentIndex
         guard let login = loginTF.text,
               let email = emailTF.text,
               let name = nameTF.text,
               let password = passwordTF.text,
-              let birthDate = checkDate
+              let birthDate = checkDate,
+              genderOptions.indices.contains(genderIndex)
         else {
             return nil
         }
@@ -368,7 +371,7 @@ extension RegistrationViewController {
             password: password,
             email: email,
             birthDate: birthDate,
-            gender: genderControl.selectedSegmentIndex
+            gender: genderOptions[genderIndex]
         )
     }
 
