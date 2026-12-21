@@ -1,11 +1,10 @@
 import Alamofire
 import Foundation
-import KeychainSwift
 
 final class AuthService {
 
     static let shared = AuthService()
-    private let keychain = KeychainSwift()
+    private let tokenStore = AuthTokenStore()
     private let baseURL = URL(string: "https://react-midterm.kreosoft.space/api/account")!
 
     private init() { }
@@ -42,7 +41,7 @@ final class AuthService {
                 case 200...299:
                     do {
                         let token = try JSONDecoder().decode(TokenModel.self, from: data)
-                        self?.keychain.set(token.token, forKey: "AuthToken")
+                        self?.tokenStore.save(token.token)
                         completion(.success(token.token))
                     } catch {
                         completion(.failure(error))
@@ -89,7 +88,7 @@ final class AuthService {
                 case 200...299:
                     do {
                         let token = try JSONDecoder().decode(TokenModel.self, from: data)
-                        self?.keychain.set(token.token, forKey: "AuthToken")
+                        self?.tokenStore.save(token.token)
                         completion(.success(token.token))
                     } catch {
                         completion(.failure(error))
