@@ -11,6 +11,12 @@ struct MovieElementModel: Codable {
     let country: String
     let genres: [GenreModel]
     let reviews: [RewiewsModel]
+
+    var averageRating: Double {
+        guard !reviews.isEmpty else { return 0.0 }
+        let sum = reviews.reduce(0) { $0 + $1.rating }
+        return Double(sum) / Double(reviews.count)
+    }
 }
 
 struct GenreModel: Codable {

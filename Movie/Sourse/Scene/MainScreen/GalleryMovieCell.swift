@@ -121,15 +121,9 @@ final class GalleryMovieCell: UITableViewCell {
         let genresText = movie.genres.map { $0.name }.joined(separator: ", ")
         genresLabel.text = genresText
 
-        let averageRating = calculateAverageRating(from: movie.reviews)
+        let averageRating = movie.averageRating
         ratingLabel.text = String(format: "%.1f", averageRating)
         ratingView.backgroundColor = colorForRating(averageRating)
-    }
-
-    private func calculateAverageRating(from reviews: [RewiewsModel]) -> Double {
-        guard !reviews.isEmpty else { return 0.0 }
-        let sum = reviews.reduce(0) { $0 + $1.rating }
-        return Double(sum) / Double(reviews.count)
     }
 
     private func colorForRating(_ rating: Double) -> UIColor {
