@@ -4,8 +4,8 @@ final class ProfileService {
 
     static let share = ProfileService()
     private let tokenStore = AuthTokenStore()
-    private let infoURL = URL(string: "https://react-midterm.kreosoft.space/api/account/profile")!
-    private let logoutURL = URL(string: "https://react-midterm.kreosoft.space/api/account/logout")!
+    private let infoURL = URL(string: "\(APIConfiguration.baseURL)/account/profile")!
+    private let logoutURL = URL(string: "\(APIConfiguration.baseURL)/account/logout")!
 
     private init() { }
 

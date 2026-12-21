@@ -5,7 +5,7 @@ final class AuthService {
 
     static let shared = AuthService()
     private let tokenStore = AuthTokenStore()
-    private let baseURL = URL(string: "https://react-midterm.kreosoft.space/api/account")!
+    private let baseURL = URL(string: "\(APIConfiguration.baseURL)/account")!
 
     private init() { }
 

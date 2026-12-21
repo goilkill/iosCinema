@@ -10,7 +10,7 @@ final class MovieService {
     private var currentPage = 1
     private var totalPages = 1
     private var isLoading = false
-    private let url = "https://react-midterm.kreosoft.space/api"
+    private let url = APIConfiguration.baseURL
     private let tokenStore = AuthTokenStore()
 
     func getMovies() {
