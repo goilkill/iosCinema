@@ -25,41 +25,7 @@ final class AuthService {
             "gender": request.gender.rawValue
         ]
 
-        AF.request("\(baseURL)/register",
-                   method: .post,
-                   parameters: regRequest,
-                   encoding: JSONEncoding.default)
-        .responseData { [weak self] response in
-            switch response.result {
-            case .success(let data):
-                guard let result = response.response else {
-                    completion(.failure(NSError(domain: "No response", code: -1)))
-                    return
-                }
-
-                switch result.statusCode {
-                case 200...299:
-                    do {
-                        let token = try JSONDecoder().decode(TokenModel.self, from: data)
-                        self?.tokenStore.save(token.token)
-                        completion(.success(token.token))
-                    } catch {
-                        completion(.failure(error))
-                    }
-
-                case 400...499:
-                    let msg = "CLient error - \(result.statusCode)"
-                    completion(.failure(NSError(domain: msg, code: result.statusCode)))
-
-                default:
-                    let msg = "Server error: \(result.statusCode)"
-                    completion(.failure(NSError(domain: msg, code: result.statusCode)))
-                }
-
-            case .failure(let error):
-                completion(.failure(error))
-            }
-        }
+        sendAuthRequest(path: "register", parameters: regRequest, completion: completion)
     }
 
     func login(username: String,
@@ -71,41 +37,38 @@ final class AuthService {
             "password": password
         ]
 
+        sendAuthRequest(path: "login", parameters: logRequest, completion: completion)
+    }
+
+    private func sendAuthRequest(
+        path: String,
+        parameters: [String: Any],
+        completion: @escaping (Result<String, Error>) -> Void
+    ) {
         AF.request(
-            "\(baseURL)/login",
-                   method: .post,
-                   parameters: logRequest,
-                   encoding: JSONEncoding.default)
-        .responseData { [weak self] response in
-            switch response.result {
-            case .success(let data):
-                guard let result = response.response else {
-                    completion(.failure(NSError(domain: "No response", code: -1)))
-                    return
-                }
-
-                switch result.statusCode {
-                case 200...299:
-                    do {
-                        let token = try JSONDecoder().decode(TokenModel.self, from: data)
-                        self?.tokenStore.save(token.token)
-                        completion(.success(token.token))
-                    } catch {
-                        completion(.failure(error))
-                    }
-
-                case 400...499:
-                    let msg = "CLient error - \(result.statusCode)"
-                    completion(.failure(NSError(domain: msg, code: result.statusCode)))
-
-                default:
-                    let msg = "Server error: \(result.statusCode)"
-                    completion(.failure(NSError(domain: msg, code: result.statusCode)))
-                }
-
-            case .failure(let error):
-                completion(.failure(error))
-            }
+            baseURL.appendingPathComponent(path),
+            method: .post,
+            parameters: parameters,
+            encoding: JSONEncoding.default
+        ).responseData { response in
+            completion(Result { try self.decodeAndSaveToken(from: response) })
         }
+    }
+
+    private func decodeAndSaveToken(from response: AFDataResponse<Data>) throws -> String {
+        let data = try response.result.get()
+        guard let status = response.response?.statusCode else {
+            throw NSError(domain: "No response", code: -1)
+        }
+        guard (200...299).contains(status) else {
+            let message = (400...499).contains(status)
+                ? "CLient error - \(status)"
+                : "Server error: \(status)"
+            throw NSError(domain: message, code: status)
+        }
+
+        let token = try JSONDecoder().decode(TokenModel.self, from: data).token
+        tokenStore.save(token)
+        return token
     }
 }
