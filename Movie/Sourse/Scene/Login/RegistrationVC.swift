@@ -3,6 +3,8 @@ import Alamofire
 
 final class RegistrationViewController: UIViewController {
 
+    private lazy var keyboardObserver = KeyboardScrollObserver(scrollView: scrollView)
+
     private lazy var scrollView: UIScrollView = {
         let view = UIScrollView()
         view.translatesAutoresizingMaskIntoConstraints = false
@@ -145,6 +147,7 @@ final class RegistrationViewController: UIViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        keyboardObserver.startObserving()
         if animateLogoOnAppear {
             logoImageView.transform = CGAffineTransform(scaleX: 1.6, y: 1.6)
             logoImageView.alpha = 0.0
@@ -169,7 +172,6 @@ final class RegistrationViewController: UIViewController {
         view.backgroundColor = .black
         setup()
         setupDatePicker()
-        setupKeyboard()
 
         loginTF.addTarget(self, action: #selector(loginChange), for: .editingChanged)
         emailTF.addTarget(self, action: #selector(emailChange), for: .editingChanged)
@@ -181,7 +183,7 @@ final class RegistrationViewController: UIViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        NotificationCenter.default.removeObserver(self)
+        keyboardObserver.stopObserving()
     }
 
     private func setup() {
@@ -414,37 +416,7 @@ extension RegistrationViewController {
 }
 
 extension RegistrationViewController {
-
-    func setupKeyboard() {
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(keyboardWillShow),
-            name: UIResponder.keyboardWillShowNotification,
-            object: nil
-        )
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(keyboardWillHide),
-            name: UIResponder.keyboardWillHideNotification,
-            object: nil
-        )
-    }
-
-    @objc func keyboardWillShow(notif: NSNotification) {
-        guard let keyboardFrame = notif.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else {
-            return
-        }
-        let content = UIEdgeInsets(top: 0, left: 0, bottom: keyboardFrame.height, right: 0)
-        scrollView.contentInset = content
-        scrollView.scrollIndicatorInsets = content
-    }
-
-    @objc func keyboardWillHide(notif: NSNotification) {
-        scrollView.contentInset = .zero
-        scrollView.scrollIndicatorInsets = .zero
-    }
-
-    @objc func closeKeyboard() {
+    @objc private func closeKeyboard() {
         view.endEditing(true)
     }
 }
