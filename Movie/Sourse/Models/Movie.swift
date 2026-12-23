@@ -1,9 +1,9 @@
-struct MoviePageList: Codable {
+struct MoviePageList: nonisolated Codable, Sendable {
     let movies: [MovieElementModel]
     let pageInfo: PageInfoModel
 }
 
-struct MovieElementModel: Codable {
+struct MovieElementModel: nonisolated Codable, Sendable {
     let id: String
     let name: String
     let poster: String
@@ -19,17 +19,17 @@ struct MovieElementModel: Codable {
     }
 }
 
-struct GenreModel: Codable {
+struct GenreModel: nonisolated Codable, Sendable {
     let id: String
     let name: String
 }
 
-struct RewiewsModel: Codable {
+struct RewiewsModel: nonisolated Codable, Sendable {
     let id: String
     let rating: Int
 }
 
-struct PageInfoModel: Codable {
+struct PageInfoModel: nonisolated Codable, Sendable {
     let pageSize: Int
     let pageCount: Int
     let currentPage: Int
@@ -52,7 +52,7 @@ struct Config {
     let films: [String]
 }
 
-struct MovieDetailModel: Codable {
+struct MovieDetailModel: nonisolated Codable, Sendable {
     let id: String
     let name: String
     let poster: String
@@ -69,7 +69,7 @@ struct MovieDetailModel: Codable {
     let ageLimit: Int
 }
 
-struct ReviewDetailModel: Codable {
+struct ReviewDetailModel: nonisolated Codable, Sendable {
     let id: String
     let rating: Int
     let reviewText: String
@@ -78,7 +78,7 @@ struct ReviewDetailModel: Codable {
     let author: AuthorModel
 }
 
-struct AuthorModel: Codable {
+struct AuthorModel: nonisolated Codable, Sendable {
     let userId: String
     let nickName: String
     let avatar: String?
