@@ -3,11 +3,24 @@ import Foundation
 
 final class AuthService {
 
-    static let shared = AuthService()
-    private let tokenStore = AuthTokenStore()
+    typealias SendRequest = (URL, [String: Any], @escaping (AFDataResponse<Data>) -> Void) -> Void
+
+    static let shared = AuthService(
+        sendRequest: { url, parameters, completion in
+            AF.request(url, method: .post, parameters: parameters, encoding: JSONEncoding.default)
+                .responseData { response in completion(response) }
+        },
+        saveToken: AuthTokenStore().save
+    )
+
+    private let sendRequest: SendRequest
+    private let saveToken: (String) -> Void
     private let baseURL = URL(string: "\(APIConfiguration.baseURL)/account")!
 
-    private init() { }
+    init(sendRequest: @escaping SendRequest, saveToken: @escaping (String) -> Void) {
+        self.sendRequest = sendRequest
+        self.saveToken = saveToken
+    }
 
     func registration(_ request: RegistrationRequest,
                       completion: @escaping (Result<String, Error>) -> Void) {
@@ -45,12 +58,7 @@ final class AuthService {
         parameters: [String: Any],
         completion: @escaping (Result<String, Error>) -> Void
     ) {
-        AF.request(
-            baseURL.appendingPathComponent(path),
-            method: .post,
-            parameters: parameters,
-            encoding: JSONEncoding.default
-        ).responseData { response in
+        sendRequest(baseURL.appendingPathComponent(path), parameters) { response in
             completion(Result { try self.decodeAndSaveToken(from: response) })
         }
     }
@@ -68,7 +76,7 @@ final class AuthService {
         }
 
         let token = try JSONDecoder().decode(TokenModel.self, from: data).token
-        tokenStore.save(token)
+        saveToken(token)
         return token
     }
 }

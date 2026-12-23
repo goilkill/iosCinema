@@ -12,7 +12,18 @@
 		DCDF909E2EA80A85004BFD2E /* KeychainSwift in Frameworks */ = {isa = PBXBuildFile; productRef = DCDF909D2EA80A85004BFD2E /* KeychainSwift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		CA58719530DAE9B300ADDA26 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DC9D0E642E98DAD500FB3D65 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DC9D0E6B2E98DAD500FB3D65;
+			remoteInfo = Movie;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		CA58719130DAE9B300ADDA26 /* MovieTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MovieTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DC9D0E6C2E98DAD500FB3D65 /* Movie.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Movie.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -27,6 +38,11 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		CA58719230DAE9B300ADDA26 /* MovieTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MovieTests;
+			sourceTree = "<group>";
+		};
 		DC9D0E6E2E98DAD500FB3D65 /* Movie */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -38,6 +54,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		CA58718E30DAE9B300ADDA26 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DC9D0E692E98DAD500FB3D65 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -55,6 +78,7 @@
 			isa = PBXGroup;
 			children = (
 				DC9D0E6E2E98DAD500FB3D65 /* Movie */,
+				CA58719230DAE9B300ADDA26 /* MovieTests */,
 				DC9D0E6D2E98DAD500FB3D65 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -63,6 +87,7 @@
 			isa = PBXGroup;
 			children = (
 				DC9D0E6C2E98DAD500FB3D65 /* Movie.app */,
+				CA58719130DAE9B300ADDA26 /* MovieTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -70,6 +95,29 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		CA58719030DAE9B300ADDA26 /* MovieTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CA58719930DAE9B300ADDA26 /* Build configuration list for PBXNativeTarget "MovieTests" */;
+			buildPhases = (
+				CA58718D30DAE9B300ADDA26 /* Sources */,
+				CA58718E30DAE9B300ADDA26 /* Frameworks */,
+				CA58718F30DAE9B300ADDA26 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CA58719630DAE9B300ADDA26 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				CA58719230DAE9B300ADDA26 /* MovieTests */,
+			);
+			name = MovieTests;
+			packageProductDependencies = (
+			);
+			productName = MovieTests;
+			productReference = CA58719130DAE9B300ADDA26 /* MovieTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		DC9D0E6B2E98DAD500FB3D65 /* Movie */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = DC9D0E7F2E98DADE00FB3D65 /* Build configuration list for PBXNativeTarget "Movie" */;
@@ -103,9 +151,13 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2600;
+				LastSwiftUpdateCheck = 2660;
 				LastUpgradeCheck = 2600;
 				TargetAttributes = {
+					CA58719030DAE9B300ADDA26 = {
+						CreatedOnToolsVersion = 26.6;
+						TestTargetID = DC9D0E6B2E98DAD500FB3D65;
+					};
 					DC9D0E6B2E98DAD500FB3D65 = {
 						CreatedOnToolsVersion = 26.0.1;
 					};
@@ -131,11 +183,19 @@
 			projectRoot = "";
 			targets = (
 				DC9D0E6B2E98DAD500FB3D65 /* Movie */,
+				CA58719030DAE9B300ADDA26 /* MovieTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		CA58718F30DAE9B300ADDA26 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DC9D0E6A2E98DAD500FB3D65 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -166,6 +226,13 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		CA58718D30DAE9B300ADDA26 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DC9D0E682E98DAD500FB3D65 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -175,7 +242,57 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		CA58719630DAE9B300ADDA26 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DC9D0E6B2E98DAD500FB3D65 /* Movie */;
+			targetProxy = CA58719530DAE9B300ADDA26 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		CA58719730DAE9B300ADDA26 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = DZ5.MovieTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Movie.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Movie";
+			};
+			name = Debug;
+		};
+		CA58719830DAE9B300ADDA26 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = DZ5.MovieTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Movie.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Movie";
+			};
+			name = Release;
+		};
 		DC9D0E802E98DADE00FB3D65 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -364,6 +481,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		CA58719930DAE9B300ADDA26 /* Build configuration list for PBXNativeTarget "MovieTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CA58719730DAE9B300ADDA26 /* Debug */,
+				CA58719830DAE9B300ADDA26 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		DC9D0E672E98DAD500FB3D65 /* Build configuration list for PBXProject "Movie" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
