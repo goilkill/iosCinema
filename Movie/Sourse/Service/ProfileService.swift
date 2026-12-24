@@ -1,5 +1,6 @@
-import UIKit
+import Foundation
 import Alamofire
+
 final class ProfileService {
 
     static let share = ProfileService()
@@ -10,50 +11,32 @@ final class ProfileService {
     private init() { }
 
     func infoAccount(
-        completion: @escaping (Result<InfoAcc, Error>) -> Void) async {
-            guard let token = tokenStore.read() else {
-                print("dont have token!")
-                return
-            }
+        completion: @escaping (Result<InfoAcc, Error>) -> Void
+    ) async {
+        guard let token = tokenStore.read() else {
+            print("dont have token!")
+            return
+        }
 
-            let headers: HTTPHeaders = [
-                "Authorization": "Bearer \(token)"
-            ]
+        let headers: HTTPHeaders = [
+            "Authorization": "Bearer \(token)"
+        ]
 
-            AF.request(
-                infoURL,
-                method: .get,
-                encoding: JSONEncoding.default,
-                headers: headers
-            ).responseData { response in
-                switch response.result {
-                case .success(let data):
-                    guard let result = response.response else {
-                        return
-                    }
-
-                    switch result.statusCode {
-                    case 200...299:
-                        do {
-                            let infoAcc = try JSONDecoder().decode(InfoAcc.self, from: data)
-                            completion(.success(infoAcc))
-                        } catch {
-                            completion(.failure(error))
-                        }
-                    case 400...499:
-                        let nav = UINavigationController(rootViewController: LoginViewController())
-                        nav.setNavigationBarHidden(true, animated: false)
-                        completion(.failure(NSError(domain: "Client error", code: result.statusCode)))
-
-                    default:
-                        completion(.failure(NSError(domain: "Server error", code: result.statusCode)))
-                    }
-
-                case .failure(let error):
-                    completion(.failure(error))
-                }
+        AF.request(
+            infoURL,
+            method: .get,
+            encoding: JSONEncoding.default,
+            headers: headers
+        ).responseData { response in
+            do {
+                guard let data = try self.validatedData(from: response) else { return }
+                let profile = try JSONDecoder().decode(InfoAcc.self, from: data)
+                completion(.success(profile))
+            } catch {
+                completion(.failure(error))
             }
         }
+    }
 
     func logout(completion: @escaping (Result<String, Error>) -> Void) {
         AF.request(
@@ -61,26 +44,23 @@ final class ProfileService {
             method: .post,
             encoding: JSONEncoding.default
         ).responseData { response in
-            switch response.result {
-            case .success(let data):
-                guard let result = response.response else {
-                    return
-                }
-
-                switch result.statusCode {
-                case 200...299:
-                    self.tokenStore.delete()
-                    completion(.success("Log out complete"))
-                case 400...499:
-                    completion(.failure(NSError(domain: "Client error", code: result.statusCode)))
-                default:
-                    completion(.failure(NSError(domain: "Server error", code: result.statusCode)))
-                }
-
-            case .failure(let error):
+            do {
+                guard try self.validatedData(from: response) != nil else { return }
+                self.tokenStore.delete()
+                completion(.success("Log out complete"))
+            } catch {
                 completion(.failure(error))
             }
-
         }
+    }
+
+    private func validatedData(from response: AFDataResponse<Data>) throws -> Data? {
+        let data = try response.result.get()
+        guard let status = response.response?.statusCode else { return nil }
+        guard (200...299).contains(status) else {
+            let domain = (400...499).contains(status) ? "Client error" : "Server error"
+            throw NSError(domain: domain, code: status)
+        }
+        return data
     }
 }
