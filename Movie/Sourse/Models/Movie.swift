@@ -73,9 +73,13 @@ struct ReviewDetailModel: nonisolated Codable, Sendable {
     let id: String
     let rating: Int
     let reviewText: String
-    let isAnonymous: Bool
+    private let isAnonymous: Bool
     let createDateTime: String
-    let author: AuthorModel
+    private let author: AuthorModel
+
+    var visibleAuthor: AuthorModel? {
+        isAnonymous ? nil : author
+    }
 }
 
 struct AuthorModel: nonisolated Codable, Sendable {

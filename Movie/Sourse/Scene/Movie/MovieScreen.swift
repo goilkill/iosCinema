@@ -250,10 +250,13 @@ struct MovieDetailView: View {
 struct ReviewRowView: View {
     let review: ReviewDetailModel
     @State private var isMyReview = false
+
     var body: some View {
+        let author = review.visibleAuthor
+
         HStack(alignment: .top, spacing: 12) {
-            if !review.isAnonymous {
-                AsyncImage(url: URL(string: review.author.avatar ?? "")) { image in
+            if let author {
+                AsyncImage(url: URL(string: author.avatar ?? "")) { image in
                     image
                         .resizable()
                         .aspectRatio(contentMode: .fill)
@@ -271,7 +274,7 @@ struct ReviewRowView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(review.isAnonymous ? "Анонимный пользователь" : review.author.nickName)
+                    Text(author?.nickName ?? "Анонимный пользователь")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(.white)
                     Spacer()
